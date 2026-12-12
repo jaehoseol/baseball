@@ -1,0 +1,70 @@
+# 설계 문서 지도
+
+이 문서는 **구조 문서**다. 문서가 어디에 있고 어떤 규칙으로 관리되는지만 적는다.
+내용(결정, 스펙)은 아래 문서에 있고, 이 문서는 거의 바뀌지 않는다.
+
+## 목적
+
+KBO 중계 텍스트와 MLB Retrosheet 공개 데이터를 **하나의 범용 포맷(Retrosheet 이벤트 파일)** 으로 모으고,
+그 위에서 Pitcher2Vec / Batter2Vec 과 PC Score 를 학습·예측한다.
+KBO 에 대한 지식은 KBO 어댑터 두 패키지 안에만 둔다.
+
+## 패키지 지도
+
+| 패키지 | 책임 | KBO 지식 |
+|---|---|---|
+| `bbcore` | 이벤트 파일 reader/writer/validator, 게임 상태 엔진, ID 규약 | 없음 |
+| `bbdb` | 이벤트 파일 → Parquet/DuckDB 적재, 스키마, 조회 계층 | 없음 |
+| `bbml` | 피처, Pitcher2Vec/Batter2Vec, PC Score 학습·서빙 | 없음 |
+| `kbo_collector` | koreabaseball.com 수집 → 불변 raw 저장소, 작업 상태 큐 | 있음 |
+| `kbo_parser` | raw → Retrosheet 이벤트 파일 + 검증 리포트 | 있음 |
+
+## 의존성 규칙
+
+```
+bbcore  <-  bbdb  <-  bbml
+   ^
+kbo_collector --(raw 파일)--> kbo_parser --(이벤트 파일)--> bbdb
+```
+
+- 아래 방향(화살표 반대편)만 import 한다. 형제 패키지의 내부는 import 하지 않는다.
+- 패키지 사이의 계약은 **파일 포맷과 테이블 스키마** 뿐이다. 프로세스 내 전역 객체 공유는 하지 않는다.
+- `bbcore`, `bbdb`, `bbml` 에는 `kbo` 라는 이름이 나오지 않는다.
+
+## 문서 지도
+
+| 위치 | 성격 | 변경 방식 |
+|---|---|---|
+| `docs/README.md` | 구조 문서 (이 문서) | 새 문서가 생길 때 한 줄 추가 |
+| `docs/decisions/` | 결정 기록(ADR). 한 결정에 한 파일 | **수정하지 않는다.** 바뀌면 새 ADR 을 추가하고 이전 것을 `Superseded` 로 표시 |
+| `docs/spec/` | 스펙. 구현하면서 계속 바뀜 | 자유롭게 수정. 상태(`Draft`/`Stable`)를 문서 상단에 표시 |
+| `docs/open-questions.md` | 아직 정하지 않은 것 | 결정되면 ADR/스펙으로 옮기고 여기서 지운다 |
+
+각 스펙은 근거가 되는 ADR 을 링크한다.
+
+### 결정 기록
+
+- [0001 이벤트 파일을 기준 포맷으로](decisions/0001-event-file-as-canonical-format.md)
+- [0002 데이터 범위: KBO 와 MLB](decisions/0002-data-scope-kbo-and-mlb.md)
+- [0003 정본은 파일, 분석은 Parquet/DuckDB](decisions/0003-files-canonical-parquet-duckdb.md)
+- [0004 새 저장소에서 시작](decisions/0004-new-repository.md)
+- [0005 기존 데이터 없음, KBO 원문 재수집](decisions/0005-no-legacy-data-recrawl.md)
+- [0006 MLB 로 코어·ML 부터 구현](decisions/0006-mlb-first-implementation-order.md)
+- [0007 PyTorch](decisions/0007-pytorch.md)
+- [0008 Player2Vec 은 as-of 방식](decisions/0008-player2vec-as-of.md)
+
+### 스펙
+
+- [event-file](spec/event-file.md) 이벤트 파일 서브셋과 KBO 확장
+- [ids](spec/ids.md) person_id, game_id, franchise / team_season
+- [schema](spec/schema.md) Parquet/DuckDB 테이블 개요
+- [kbo-adapter](spec/kbo-adapter.md) raw 저장소, 작업 상태 큐, 파서 검증
+- [ml](spec/ml.md) Player2Vec, PC Score 라벨, model package
+
+## 용어
+
+- **이벤트 파일**: Retrosheet play-by-play 텍스트(`.EVN`/`.EVA`). 레코드 종류는 `id`, `version`, `info`, `start`, `sub`, `play`, `com`, `data`.
+- **PC Score**: 투수 교체(Pitching Change) 확률.
+- **as-of**: 특정 경기 날짜 이전까지의 기록만 사용한다는 뜻.
+- **raw**: 수집한 원문(HTML 등). 수집 후 변경하지 않는다.
+- **sidecar**: 이벤트 파일 표준에 없는 정보를 game_id 기준으로 따로 저장한 파일.
