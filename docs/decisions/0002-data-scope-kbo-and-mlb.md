@@ -13,7 +13,7 @@
 
 ## 결과
 
-- `bbcore` 는 MLB Retrosheet 파일을 파서 없이 그대로 읽는다.
+- `baseball.retro` 는 MLB Retrosheet 파일을 파서 없이 그대로 읽는다.
 - 이벤트 수가 천만 행 단위로 늘어나므로 저장 방식은 [0003](0003-files-canonical-parquet-duckdb.md) 을 따른다.
 - 다중 리그 확장을 위해 `league`, `franchise`, `person_source_id` 구조를 처음부터 둔다. ([ids](../spec/ids.md))
 - KBO 2009 이전 중계 텍스트가 실제로 남아 있는지는 확인하지 못했다. ([open-questions](../open-questions.md))

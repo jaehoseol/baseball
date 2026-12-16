@@ -11,25 +11,36 @@ KBO 에 대한 지식은 KBO 어댑터 두 패키지 안에만 둔다.
 
 ## 패키지 지도
 
+단일 네임스페이스 `baseball` 아래에 역할 이름으로 둔다. ([0009](decisions/0009-single-namespace-and-role-names.md))
+
 | 패키지 | 책임 | KBO 지식 |
 |---|---|---|
-| `bbcore` | 이벤트 파일 reader/writer/validator, 게임 상태 엔진, ID 규약 | 없음 |
-| `bbdb` | 이벤트 파일 → Parquet/DuckDB 적재, 스키마, 조회 계층 | 없음 |
-| `bbml` | 피처, Pitcher2Vec/Batter2Vec, PC Score 학습·서빙 | 없음 |
-| `kbo_collector` | koreabaseball.com 수집 → 불변 raw 저장소, 작업 상태 큐 | 있음 |
-| `kbo_parser` | raw → Retrosheet 이벤트 파일 + 검증 리포트 | 있음 |
+| `baseball.retro` | 이벤트 파일 reader/writer/validator, 게임 상태 엔진, ID 규약 | 없음 |
+| `baseball.warehouse` | 이벤트 파일 → Parquet/DuckDB 적재, 스키마, 조회 계층 | 없음 |
+| `baseball.features` | as-of 집계, 피처 명세. 학습과 서빙이 같은 코드를 쓴다 | 없음 |
+| `baseball.learn` | Pitcher2Vec/Batter2Vec, PC Score 학습 → model package | 없음 |
+| `baseball.predict` | model package → prediction | 없음 |
+| `baseball.sources.retrosheet` | MLB Retrosheet 가져오기(이미 목표 포맷이라 parse 없음) | 없음 |
+| `baseball.sources.kbo.collect` | koreabaseball.com 수집 → 불변 raw 저장소, 작업 상태 큐 | 있음 |
+| `baseball.sources.kbo.parse` | raw → Retrosheet 이벤트 파일 + 검증 리포트 | 있음 |
+
+KBO 공유 상수·매핑(팀 코드, 선수 코드 등)은 `baseball.sources.kbo` 바로 아래에 둔다.
 
 ## 의존성 규칙
 
 ```
-bbcore  <-  bbdb  <-  bbml
-   ^
-kbo_collector --(raw 파일)--> kbo_parser --(이벤트 파일)--> bbdb
+retro  <-  warehouse  <-  features  <-  learn
+                                    <-  predict
+retro  <-  sources.*          (sources 는 warehouse·features·learn·predict 를 모른다)
+
+sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> warehouse
 ```
 
-- 아래 방향(화살표 반대편)만 import 한다. 형제 패키지의 내부는 import 하지 않는다.
+- 화살표 반대편(아래 층)만 import 한다. 형제 패키지의 내부는 import 하지 않는다.
 - 패키지 사이의 계약은 **파일 포맷과 테이블 스키마** 뿐이다. 프로세스 내 전역 객체 공유는 하지 않는다.
-- `bbcore`, `bbdb`, `bbml` 에는 `kbo` 라는 이름이 나오지 않는다.
+- `baseball.sources` 밖에는 `kbo` 라는 이름이 나오지 않는다.
+- `core`, `common`, `utils` 같은 잡동사니 패키지를 만들지 않는다.
+- 규칙은 import-linter 로 CI 에서 강제한다.
 
 ## 문서 지도
 
@@ -52,6 +63,7 @@ kbo_collector --(raw 파일)--> kbo_parser --(이벤트 파일)--> bbdb
 - [0006 MLB 로 코어·ML 부터 구현](decisions/0006-mlb-first-implementation-order.md)
 - [0007 PyTorch](decisions/0007-pytorch.md)
 - [0008 Player2Vec 은 as-of 방식](decisions/0008-player2vec-as-of.md)
+- [0009 단일 네임스페이스와 역할 이름](decisions/0009-single-namespace-and-role-names.md)
 
 ### 스펙
 

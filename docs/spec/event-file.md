@@ -6,7 +6,7 @@
 ## 기준
 
 정본 포맷은 Retrosheet 이벤트 파일이다. 레코드 종류는 `id`, `version`, `info`, `start`, `sub`, `play`, `com`, `data`.
-`bbcore` 는 MLB Retrosheet 파일을 수정 없이 읽을 수 있어야 한다.
+`baseball.retro` 는 MLB Retrosheet 파일을 수정 없이 읽을 수 있어야 한다.
 
 > 아래 필드 구성은 Retrosheet 공식 문서로 대조해 확정해야 한다. 이 문서는 아직 대조 전이다.
 
@@ -34,4 +34,4 @@
 
 ## 검증
 
-[kbo-adapter](kbo-adapter.md) 의 검증 항목을 `bbcore` 상태 엔진으로 수행한다.
+[kbo-adapter](kbo-adapter.md) 의 검증 항목을 `baseball.retro` 상태 엔진으로 수행한다.

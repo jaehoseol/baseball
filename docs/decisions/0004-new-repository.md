@@ -14,7 +14,7 @@
 ## 결과
 
 - 깨끗한 이력으로 시작한다.
-- 기존 casthandler 의 파싱 규칙은 새 `kbo_parser` 로 옮기되, 출력이 Retrosheet 토큰이어야 하므로 재작성한다.
+- 기존 casthandler 의 파싱 규칙은 새 `baseball.sources.kbo.parse` 로 옮기되, 출력이 Retrosheet 토큰이어야 하므로 재작성한다.
 - 기존 저장소의 비밀값은 별도로 교체(rotate)해야 한다.
 
 ## 검토한 대안

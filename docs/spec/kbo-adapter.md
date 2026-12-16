@@ -3,9 +3,9 @@
 - 상태: **Draft**
 - 근거: [0005](../decisions/0005-no-legacy-data-recrawl.md), [0006](../decisions/0006-mlb-first-implementation-order.md)
 
-KBO 에 대한 지식은 `kbo_collector` 와 `kbo_parser` 두 패키지에만 둔다.
+KBO 에 대한 지식은 `baseball.sources.kbo` 아래 `collect` 와 `parse` 두 하위 패키지에만 둔다.
 
-## kbo_collector
+## baseball.sources.kbo.collect
 
 - 수집 대상: 일정, 중계 텍스트, 라인스코어, 라인업/엔트리, 선수 정보.
 - 파싱은 하지 않는다. 산출물은 **불변 raw 저장소**다.
@@ -24,12 +24,12 @@ KBO 에 대한 지식은 `kbo_collector` 와 `kbo_parser` 두 패키지에만 �
 
 > 기존 시스템은 파싱에 실패한 게임을 CSV 에 기록해 영구 제외했고, 2021-08 이후 실패 189건이 이 목록에 묶여 있었다. 같은 구조를 만들지 않는다.
 
-## kbo_parser
+## baseball.sources.kbo.parse
 
 - 입력: raw 한 건. 출력: 이벤트 파일 한 건과 검증 리포트. 순수 함수로 만든다.
 - 기존 `ai_coach` 의 casthandler 는 규칙 추출용 레퍼런스로만 쓴다.
 
-## 검증 (`bbcore` 상태 엔진으로 재생)
+## 검증 (`baseball.retro` 상태 엔진으로 재생)
 
 - 하프이닝마다 아웃 3개
 - 주자 이동의 일관성

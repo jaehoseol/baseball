@@ -3,6 +3,8 @@
 - 상태: **Draft**
 - 근거: [0006](../decisions/0006-mlb-first-implementation-order.md), [0007](../decisions/0007-pytorch.md), [0008](../decisions/0008-player2vec-as-of.md)
 
+구현 위치: 피처·집계는 `baseball.features`, 학습은 `baseball.learn`, 예측은 `baseball.predict`.
+
 프레임워크는 PyTorch. 입력은 `event` 테이블뿐이며 데이터 소스(KBO/MLB)를 알 필요가 없다.
 
 ## Pitcher2Vec / Batter2Vec
