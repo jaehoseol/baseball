@@ -13,7 +13,8 @@ Retrosheet 규약을 따른다: `<홈팀 3자 코드>YYYYMMDD<N>` (N 은 더블�
 - 내부 ID 는 불투명(opaque) 값이다. 이름에서 만들지 않는다. 한글 이름에는 Retrosheet 식(성 4자 + 이름 1자 + 번호) 규칙을 적용할 수 없다.
 - 이벤트 파일 안에서는 8자 형태로 쓴다. 예: `k0000123` (형식은 확정 전).
 - 외부 ID 와의 매핑은 `person_source_id(person_id, source, source_id)` 로 한다.
-  - MLB: Retrosheet ID 를 그대로 `source = 'retrosheet'` 로 매핑한다.
+  - MLB: Retrosheet ID(`biofile0.csv` 의 `id`)를 그대로 `source = 'retrosheet'` 로 매핑한다. ([sources-retrosheet](sources-retrosheet.md))
+  - 이벤트 파일에는 `biofile0.csv` 에 없는 ID 가 있다: 기록원(`info,oscorer`)의 `*701` 형태 ID, 자리표시자 `(none)`.
   - KBO: KBO 사이트의 선수 코드를 `source = 'kbo'` 로 매핑한다.
 - 동명이인과 개명은 이 매핑 테이블에서만 처리한다.
 
