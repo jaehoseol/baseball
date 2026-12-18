@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1 | KBO 2009 이전 중계 텍스트(play-by-play)가 사이트에 남아 있는가, 형식은 어떤가 | KBO 어댑터 착수 전 | [0002](decisions/0002-data-scope-kbo-and-mlb.md) |
 | 2 | KBO 전용 투구 정보(구종, 구속 등)의 sidecar 형식 | `baseball.sources.kbo.parse` 설계 시 | [event-file](spec/event-file.md) |
-| 3 | Retrosheet 문법이 허용하는 최소 이벤트 형태(수비 연쇄 생략 범위) | `baseball.sources.kbo.parse` 설계 시 | [event-file](spec/event-file.md) |
+| 3 | KBO 중계에서 얻기 어려운 정보(수비 연쇄, 타구 위치 등)를 `99`·야수 생략으로 낮출 때 각 이벤트별 최소 형태(공식 문서로 규칙은 확인, 이벤트별 목록은 미작성) | `baseball.sources.kbo.parse` 설계 시 | [event-file](spec/event-file.md) |
 | 4 | Chadwick(`cwevent`)을 외부 판정기로 쓸 수 있는가 | `baseball.retro` 검증기 설계 시 | [kbo-adapter](spec/kbo-adapter.md) |
 | 5 | franchise 3자 코드 목록, `person_id` 8자 형식 | `baseball.retro` 착수 시 | [ids](spec/ids.md) |
 | 6 | 투수 교체 라벨의 시점 정의 | `baseball.features`·`learn` 착수 시 | [ml](spec/ml.md) |
@@ -16,3 +16,4 @@
 | 10 | 기록원(`oscorer`) ID 를 `person` 에 넣을 것인가, 별도로 둘 것인가 | `baseball.warehouse` 착수 시 | [ids](spec/ids.md) |
 | 11 | 1969 이전 누락 경기를 상태 엔진 검증에서 어떻게 구분하나 | `baseball.retro` 검증기 설계 시 | [sources-retrosheet](spec/sources-retrosheet.md) |
 | 12 | 일괄 zip(`allevr` 등)과 10년 묶음 zip 의 내용, 시즌 zip 과의 중복 여부 | `baseball.sources.retrosheet` 착수 시 | [sources-retrosheet](spec/sources-retrosheet.md) |
+| 13 | 공식 설명의 "최대 16종" 레코드 중 확인하지 못한 3종이 무엇인가 | `baseball.retro` reader 설계 시 | [event-file](spec/event-file.md) |
