@@ -40,7 +40,8 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - 패키지 사이의 계약은 **파일 포맷과 테이블 스키마** 뿐이다. 프로세스 내 전역 객체 공유는 하지 않는다.
 - `baseball.sources` 밖에는 `kbo` 라는 이름이 나오지 않는다.
 - `core`, `common`, `utils` 같은 잡동사니 패키지를 만들지 않는다.
-- 규칙은 import-linter 로 CI 에서 강제한다.
+- 규칙은 `tests/test_architecture.py` 가 강제한다. 새 패키지는 그 파일에 규칙을 선언해야 테스트가 통과한다.
+  (import-linter 는 아직 없는 모듈이 계약에 있으면 오류를 내서, 패키지를 하나씩 쌓는 지금 방식에 맞지 않아 쓰지 않는다.)
 
 ## 문서 지도
 

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+# Downloaded Retrosheet data lives outside git; see docs/spec/sources-retrosheet.md
+/data/

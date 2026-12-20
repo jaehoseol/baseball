@@ -1,6 +1,6 @@
 # 이벤트 파일 서브셋과 KBO 확장
 
-- 상태: **Draft** (공식 설명 문서와 대조 완료. 왕복 테스트 통과 후 Stable 로 올린다)
+- 상태: **Draft** (공식 설명 문서와 대조 완료. 왕복 테스트는 S1 한 경기와 S2 2019 시즌에서 통과, S3 시대별 표본이 남았다. S3 통과 후 Stable 로 올린다)
 - 근거: [0001](../decisions/0001-event-file-as-canonical-format.md), [0002](../decisions/0002-data-scope-kbo-and-mlb.md)
 - 출처: https://www.retrosheet.org/eventfile.htm (2026-12-16 확인), 실제 파일 `2019BOS.EVA` 로 교차 확인
 

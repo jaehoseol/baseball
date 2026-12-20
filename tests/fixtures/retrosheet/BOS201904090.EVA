@@ -1,0 +1,180 @@
+id,BOS201904090
+version,2
+info,visteam,TOR
+info,hometeam,BOS
+info,site,BOS07
+info,date,2019/04/09
+info,number,0
+info,starttime,2:12PM
+info,daynight,day
+info,usedh,true
+info,umphome,guccc901
+info,ump1b,barrl901
+info,ump2b,everm901
+info,ump3b,welkb901
+info,howscored,park
+info,pitches,pitches
+info,oscorer,shalm701
+info,temp,41
+info,winddir,torf
+info,windspeed,10
+info,fieldcond,unknown
+info,precip,unknown
+info,sky,cloudy
+info,timeofgame,216
+info,attendance,36179
+info,wp,shoem001
+info,lp,salec001
+info,save,gilek001
+start,galvf001,"Freddy Galvis",0,1,6
+start,hernt002,"Teoscar Hernandez",0,2,7
+start,drurb001,"Brandon Drury",0,3,5
+start,gricr001,"Randal Grichuk",0,4,8
+start,jansd001,"Danny Jansen",0,5,2
+start,gurrl001,"Lourdes Gurriel",0,6,10
+start,urenr001,"Richard Urena",0,7,4
+start,hansa001,"Alen Hanson",0,8,3
+start,mckib001,"Billy McKinney",0,9,9
+start,shoem001,"Matt Shoemaker",0,0,1
+start,benia002,"Andrew Benintendi",1,1,7
+start,bettm001,"Mookie Betts",1,2,9
+start,morem001,"Mitch Moreland",1,3,3
+start,martj006,"J.D. Martinez",1,4,10
+start,bogax001,"Xander Bogaerts",1,5,6
+start,dever001,"Rafael Devers",1,6,5
+start,pedrd001,"Dustin Pedroia",1,7,4
+start,bradj001,"Jackie Bradley",1,8,8
+start,vazqc001,"Christian Vazquez",1,9,2
+start,salec001,"Chris Sale",1,0,1
+play,1,0,galvf001,12,BCSFX,9/F9D
+play,1,0,hernt002,22,BBCFX,63/G6
+play,1,0,drurb001,10,BX,8/F8RM
+play,1,1,benia002,22,BCFBS,K
+play,1,1,bettm001,21,CBBX,53/G5+
+play,1,1,morem001,22,CBFBX,HR/F9D+
+play,1,1,martj006,32,BBFFBS,K
+play,2,0,gricr001,21,CBBX,53/G56-
+play,2,0,jansd001,02,CCX,7/L7M+
+play,2,0,gurrl001,22,CCBFBC,K
+play,2,1,bogax001,02,CCX,3E1/G4S
+play,2,1,dever001,10,BX,S9/G34.1-3
+play,2,1,pedrd001,10,BX,64(1)3/GDP/G6.3-H(UR)(NR)
+play,2,1,bradj001,22,BCBSS,K
+play,3,0,urenr001,12,CFBC,K
+play,3,0,hansa001,02,MSX,S7/G56
+play,3,0,mckib001,01,CX,S9/G34.1-2
+play,3,0,galvf001,00,X,S9/G4.2-H;1-3
+play,3,0,hernt002,31,SBBBX,8/SF/F8RXD+.3-H
+play,3,0,drurb001,01,C1X,53/G6S-
+play,3,1,vazqc001,11,CBX,S7/G56
+play,3,1,benia002,02,FCFX,8/F8RD
+play,3,1,bettm001,12,CCFF*BB,CS2(24)
+play,3,1,bettm001,22,CCFF*BB.X,63/G56+
+play,4,0,gricr001,22,FFBFBFX,S7/G56
+play,4,0,jansd001,02,CSX,S9/G34.1-2
+play,4,0,gurrl001,00,B,PB.2-3
+com,"$Blue Jays challenged call that Grichuk was out at 3rd; call"
+com,"was overturned - passed ball"
+play,4,0,gurrl001,32,B.1LSFBBX,S9/L34D.3-H;1-2
+com,"Mound Visit"
+play,4,0,urenr001,02,LLX,3/SH/BG23.2-3;1-2
+play,4,0,hansa001,02,SSS,K
+play,4,0,mckib001,00,B,PB.3-H(NR);2-3
+play,4,0,mckib001,11,B.FB,SBH
+play,4,0,mckib001,22,B.FB.FX,S8/L8LS
+play,4,0,galvf001,32,FSBB*BX,43/G4
+play,4,1,morem001,22,CFBFBX,8/F8LXD+
+play,4,1,martj006,10,BX,9/F9D+
+play,4,1,bogax001,32,BSSBBB,W
+play,4,1,dever001,10,B1X,S9/L9LM.1-3
+play,4,1,pedrd001,02,CFX,63/G56
+play,5,0,hernt002,00,,NP
+sub,thort001,"Tyler Thornburg",1,0,1
+play,5,0,hernt002,22,.CBBCFX,9/L9S
+play,5,0,drurb001,22,SSBFBS,K
+play,5,0,gricr001,22,CBBCC,K
+play,5,1,bradj001,31,BBBCX,3/G3
+play,5,1,vazqc001,22,CCBBX,163/G15+
+play,5,1,benia002,00,X,5/P5F
+play,6,0,jansd001,00,X,8/F8RD
+play,6,0,gurrl001,32,CBFBBX,D8/F78XD+
+play,6,0,urenr001,10,*BX,3/G34.2-3
+play,6,0,hansa001,11,BCX,63/G6M
+play,6,1,bettm001,32,BFBBCX,HR/F78D+
+play,6,1,morem001,02,CSC,K
+play,6,1,martj006,00,X,31/G4S-
+play,6,1,bogax001,32,BCFFBBB,W
+com,"Mound Visit"
+play,6,1,dever001,00,,NP
+sub,mayzt001,"Tim Mayza",0,0,1
+play,6,1,dever001,21,.*BBCX,E7/F7LM.1-H(UR)(NR);B-2
+com,"Mound Visit"
+play,6,1,pedrd001,00,,NP
+sub,hudsd001,"Daniel Hudson",0,0,1
+play,6,1,pedrd001,21,.BCBX,9/F9D
+play,7,0,mckib001,00,,NP
+sub,hembh001,"Heath Hembree",1,0,1
+play,7,0,mckib001,01,.CX,63/G6M
+play,7,0,galvf001,32,CBBFBX,8/F8RD
+play,7,0,hernt002,31,BSBBB,W
+com,"Mound Visit"
+play,7,0,drurb001,00,,NP
+sub,workb001,"Brandon Workman",1,0,1
+play,7,0,drurb001,21,.1BCBB,SB2
+play,7,0,drurb001,31,.1BCBB.*B,W
+play,7,0,gricr001,21,BSBX,S8/L8RS.2-H;1-2
+com,"Mound Visit"
+play,7,0,jansd001,32,*B*BBCFX,53/G56
+play,7,1,bradj001,22,BCBFX,9/F89D+
+play,7,1,vazqc001,12,CBFC,K
+play,7,1,benia002,02,FCC,K
+play,8,0,gurrl001,00,,NP
+sub,waldm002,"Marcus Walden",1,0,1
+play,8,0,gurrl001,11,.SBX,3/P3F
+play,8,0,urenr001,02,SCFS,K23
+com,"Injury Delay"
+play,8,0,hansa001,02,FFS,K1
+play,8,1,bettm001,00,,NP
+sub,biagj001,"Joe Biagini",0,0,1
+play,8,1,bettm001,31,.BBFBX,6/L6D
+play,8,1,morem001,21,BFBX,63/G4+
+play,8,1,martj006,11,CBX,D7/L7LM+
+play,8,1,bogax001,22,CBBSX,D9/L3D.2-H
+com,"Mound Visit"
+com,"Mound Visit"
+play,8,1,dever001,32,C*B*B*BFFFX,43/G34
+play,9,0,mckib001,00,,NP
+sub,barnm001,"Matt Barnes",1,0,1
+play,9,0,mckib001,00,.H,HP
+play,9,0,galvf001,02,1FFF1B,WP.1-2
+play,9,0,galvf001,22,1FFF1B.F*BX,D9/L9LS+.2-H
+play,9,0,hernt002,22,CBS*BC,K
+play,9,0,drurb001,21,FBBC,SB3
+com,"Mound Visit"
+play,9,0,drurb001,32,FBBC.BS,K
+com,"Mound Visit"
+play,9,0,gricr001,00,,NP
+sub,brewc002,"Colten Brewer",1,0,1
+play,9,0,gricr001,01,.FX,4/F4D-
+play,9,1,pedrd001,00,,NP
+sub,gilek001,"Ken Giles",0,0,1
+play,9,1,pedrd001,22,.CBSFBX,S9/L3+
+play,9,1,bradj001,32,BBCSBF*B,W.1-2
+play,9,1,vazqc001,00,,NP
+sub,swihb001,"Blake Swihart",1,9,11
+play,9,1,swihb001,00,.X,8/F8RM
+play,9,1,benia002,10,BX,8/F8LM
+com,"Mound Visit"
+play,9,1,bettm001,32,C*BBBCS,K
+data,er,shoem001,2
+data,er,mayzt001,0
+data,er,hudsd001,0
+data,er,biagj001,1
+data,er,gilek001,0
+data,er,salec001,5
+data,er,thort001,0
+data,er,hembh001,1
+data,er,workb001,0
+data,er,waldm002,0
+data,er,barnm001,1
+data,er,brewc002,0
