@@ -1,6 +1,6 @@
 # 이벤트 파일 서브셋과 KBO 확장
 
-- 상태: **Draft** — 파일·레코드 수준(아래 "파일 형식", "레코드 종류", `start`/`sub`/`play` 필드)은 10개 시즌 표본으로 검증 완료. 이벤트 문법("이벤트 문법" 절)은 아직 코드로 다루지 않아 검증 전이므로, 그 부분은 상태 엔진 구현 때 검증하고 Stable 로 올린다
+- 상태: **Draft** — 파일·레코드 수준(아래 "파일 형식", "레코드 종류", `start`/`sub`/`play` 필드)은 10개 시즌 표본으로 검증 완료. 이벤트 문법("이벤트 문법" 절)은 상태 엔진으로 해석해서 11개 시즌 Game Log 와 대조했다([state-engine](state-engine.md)). 수정자(타구 방향·종류)는 문법만 읽고 해석하지 않았다. 전 시즌을 돌린 뒤 Stable 로 올린다
 - 근거: [0001](../decisions/0001-event-file-as-canonical-format.md), [0002](../decisions/0002-data-scope-kbo-and-mlb.md)
 - 출처: https://www.retrosheet.org/eventfile.htm (2026-12-16 확인), 실제 파일 `2019BOS.EVA` 로 교차 확인
 
@@ -127,4 +127,4 @@
 
 ## 검증
 
-[kbo-adapter](kbo-adapter.md) 의 검증 항목을 `baseball.retro` 상태 엔진으로 수행한다.
+[kbo-adapter](kbo-adapter.md) 의 검증 항목을 `baseball.retro` 상태 엔진으로 수행한다. 엔진 규칙과 Game Log 대조 결과는 [state-engine](state-engine.md).

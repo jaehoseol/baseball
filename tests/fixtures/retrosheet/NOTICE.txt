@@ -13,3 +13,8 @@ Why each game is here:
   MON199509280  padj (pitcher throws with the other hand)
   ANA202008010  radj (extra-inning runner), 2020 tiebreaker rules
   ANA202204070  starter listed twice: pitcher and DH (2022 "Ohtani rule")
+
+gamelogs.csv
+------------
+The rows of the Retrosheet Game Logs (https://www.retrosheet.org/gamelogs/) for the games above, one
+row per game, copied unchanged. The state engine tests compare the replayed events with them.
