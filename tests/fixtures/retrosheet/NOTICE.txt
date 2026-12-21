@@ -1,4 +1,15 @@
-The files in this directory are excerpts of Retrosheet event files
-(https://www.retrosheet.org/events/2019eve.zip, game BOS201904090).
+The files in this directory are single-game excerpts of Retrosheet event files
+(https://www.retrosheet.org/events/<year>eve.zip). The file name is the game id;
+the extension is the one used by the source file (EVA, EVN, EVF).
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at 20 Sunset Rd., Newark, DE 19711. Retrosheet makes no guarantees of accuracy for the information that is supplied. Much effort is expended to make our website as correct as possible, but Retrosheet shall not be held responsible for any consequences arising from the use of the material presented here.
+
+Why each game is here:
+  BOS201904090  regular 2019 game
+  BOS190706070  badj (batter hand adjustment)
+  BOS190706270  presadj (pitcher responsibility adjustment)
+  CIN190706092  htbf: home team bats first
+  BRF191406020  ladj (batting out of turn), Federal League (.EVF)
+  MON199509280  padj (pitcher throws with the other hand)
+  ANA202008010  radj (extra-inning runner), 2020 tiebreaker rules
+  ANA202204070  starter listed twice: pitcher and DH (2022 "Ohtani rule")

@@ -16,4 +16,5 @@
 | 10 | 기록원(`oscorer`) ID 를 `person` 에 넣을 것인가, 별도로 둘 것인가 | `baseball.warehouse` 착수 시 | [ids](spec/ids.md) |
 | 11 | 1969 이전 누락 경기를 상태 엔진 검증에서 어떻게 구분하나 | `baseball.retro` 검증기 설계 시 | [sources-retrosheet](spec/sources-retrosheet.md) |
 | 12 | 일괄 zip(`allevr` 등)과 10년 묶음 zip 의 내용, 시즌 zip 과의 중복 여부 | `baseball.sources.retrosheet` 착수 시 | [sources-retrosheet](spec/sources-retrosheet.md) |
-| 13 | 공식 설명의 "최대 16종" 레코드 중 확인하지 못한 3종이 무엇인가 | `baseball.retro` reader 설계 시 | [event-file](spec/event-file.md) |
+| 13 | 공식 설명의 "최대 16종" 레코드 중 나머지 3종이 무엇인가. 정규시즌 이벤트 파일 10개 시즌에는 13종뿐이었다(박스스코어 이벤트 파일, 포스트시즌, 올스타 파일은 확인 전) | `baseball.retro` reader 설계 시 | [event-file](spec/event-file.md) |
+| 14 | 시즌별 경기 수가 공식 일정과 다른 이유(2019·2024: 2,429, 2020: 898). 이벤트 파일이 경기를 빼먹었는지, 치르지 않은 경기인지 | `baseball.retro` 검증기 설계 시 | [sources-retrosheet](spec/sources-retrosheet.md) |

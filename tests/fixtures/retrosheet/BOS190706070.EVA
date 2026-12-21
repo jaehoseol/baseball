@@ -1,0 +1,146 @@
+id,BOS190706070
+version,1
+info,inputprogvers,"version 7RS(19) of 07/07/92"
+info,visteam,DET
+info,hometeam,BOS
+info,date,1907/06/07
+info,site,BOS06
+info,number,0
+info,starttime,0:00PM
+info,daynight,day
+info,usedh,false
+info,umphome,evanb901
+info,ump1b,stafj901
+info,ump2b,(none)
+info,ump3b,(none)
+info,scorer,"574,269,163,56,410"
+info,translator,"Cliff Blau"
+info,inputter,"Cliff Blau"
+info,inputtime,2026/08/18 4:25PM
+info,howscored,unknown
+info,pitches,none
+info,temp,0
+info,winddir,unknown
+info,windspeed,-1
+info,fieldcond,unknown
+info,precip,unknown
+info,sky,unknown
+info,timeofgame,91
+info,attendance,5363
+info,wp,sieve101
+info,lp,glazr101
+info,save,donob101
+info,gwrbi,
+start,joned104,"Davy Jones",0,1,7
+start,cougb101,"Bill Coughlin",0,2,5
+start,craws101,"Sam Crawford",0,3,8
+start,cobbt101,"Ty Cobb",0,4,9
+start,rossc101,"Claude Rossman",0,5,3
+start,schag101,"Germany Schaefer",0,6,4
+start,oleac101,"Charley O'Leary",0,7,6
+start,archj102,"Jimmy Archer",0,8,2
+start,sieve101,"Ed Siever",0,9,1
+start,sulld101,"Denny Sullivan",1,1,8
+start,paref101,"Freddy Parent",1,2,6
+start,unglb101,"Bob Unglaub",1,3,3
+start,congb101,"Bunk Congalton",1,4,9
+start,barrj103,"Jimmy Barrett",1,5,7
+start,ferrh101,"Hobe Ferris",1,6,4
+start,wagnh103,"Heinie Wagner",1,7,5
+start,shawa101,"Al Shaw",1,8,2
+start,glazr101,"Ralph Glaze",1,9,1
+play,1,0,joned104,??,,8/L
+play,1,0,cougb101,??,,W
+play,1,0,craws101,??,,13.1-2
+play,1,0,cobbt101,??,,S9.2-H
+play,1,0,rossc101,??,,WP.1-2
+play,1,0,rossc101,??,,63
+badj,sulld101,R
+play,1,1,sulld101,??,,S
+play,1,1,paref101,??,,99/SH.1-2
+play,1,1,unglb101,??,,63.2-3#
+play,1,1,congb101,??,,53
+play,2,0,schag101,??,,W
+play,2,0,oleac101,??,,99/SH.1-2
+play,2,0,archj102,??,,63.2-3#
+play,2,0,sieve101,??,,53#
+play,2,1,barrj103,??,,53#
+play,2,1,ferrh101,??,,99
+play,2,1,wagnh103,??,,99
+play,3,0,joned104,??,,99
+play,3,0,cougb101,??,,K23#
+play,3,0,craws101,??,,D7
+play,3,0,cobbt101,??,,S7/56.2-H;BX3(TH)(7246)#
+play,3,1,shawa101,??,,99
+play,3,1,glazr101,??,,S/BG#
+badj,sulld101,R
+play,3,1,sulld101,??,,9/F
+play,3,1,paref101,??,,E3/G.1-2#
+play,3,1,unglb101,??,,13#
+play,4,0,rossc101,??,,63
+play,4,0,schag101,??,,K
+play,4,0,oleac101,??,,K
+play,4,1,congb101,??,,99
+play,4,1,barrj103,??,,99
+play,4,1,ferrh101,??,,99
+play,5,0,archj102,??,,W
+play,5,0,sieve101,??,,5/BP
+play,5,0,joned104,??,,W.1-2
+play,5,0,cougb101,??,,E5/G.2-3;1-2
+play,5,0,craws101,??,,9/F.3-H(UR);2-3#
+play,5,0,cobbt101,??,,SB2#
+play,5,0,cobbt101,??,,53
+play,5,1,wagnh103,??,,W
+play,5,1,shawa101,??,,9/L
+play,5,1,glazr101,??,,8/L
+badj,sulld101,R
+play,5,1,sulld101,??,,S8.1-3
+play,5,1,paref101,??,,S9.3-H;1-3(TH);B-2
+play,5,1,unglb101,??,,S7/5.3-H;2-H
+play,5,1,congb101,??,,8/F
+play,6,0,rossc101,??,,D7
+play,6,0,schag101,??,,S/BG.2-H(E3/TH)(NR)#
+play,6,0,oleac101,??,,CS2(26)#
+play,6,0,oleac101,??,,S5/G
+play,6,0,archj102,??,,53.1-2
+play,6,0,sieve101,??,,NP
+sub,downr101,"Red Downs",0,9,11
+play,6,0,downr101,??,,53
+play,6,1,barrj103,??,,NP
+sub,donob101,"Bill Donovan",0,9,1
+play,6,1,barrj103,??,,W
+play,6,1,ferrh101,??,,CS2(24)#
+play,6,1,ferrh101,??,,K
+play,6,1,wagnh103,??,,99
+play,7,0,joned104,??,,S#
+play,7,0,cougb101,??,,CS2(99)#
+play,7,0,cougb101,??,,K
+play,7,0,craws101,??,,99
+play,7,1,shawa101,??,,HP
+play,7,1,glazr101,??,,56(1)/FO/BG#
+badj,sulld101,R
+play,7,1,sulld101,??,,64(1)/FO#
+play,7,1,paref101,??,,64(1)/FO#
+play,8,0,cobbt101,??,,E1/G
+play,8,0,rossc101,??,,53/SH.1-H(E3/TH)(NR)(UR)
+play,8,0,schag101,??,,99
+play,8,0,oleac101,??,,99
+play,8,1,unglb101,??,,99
+play,8,1,congb101,??,,99
+play,8,1,barrj103,??,,S
+play,8,1,ferrh101,??,,4/P
+play,9,0,archj102,??,,99
+play,9,0,donob101,??,,K
+play,9,0,joned104,??,,99
+play,9,1,wagnh103,??,,NP
+sub,grimm101,"Moose Grimshaw",1,7,11
+play,9,1,grimm101,??,,K
+play,9,1,shawa101,??,,7/F
+play,9,1,glazr101,??,,NP
+sub,hoeyj101,"Jack Hoey",1,9,11
+play,9,1,hoeyj101,??,,D7
+badj,sulld101,R
+play,9,1,sulld101,??,,43
+data,er,sieve101,3
+data,er,donob101,0
+data,er,glazr101,3

@@ -1,0 +1,161 @@
+id,BRF191406020
+version,1
+info,inputprogvers,"version 7RS(19) of 07/07/92"
+info,visteam,BLF
+info,hometeam,BRF
+info,date,1914/06/02
+info,site,NYC19
+info,number,0
+info,starttime,0:00PM
+info,daynight,day
+info,usedh,false
+info,scorer,"73"
+info,translator,"Jim Herdman"
+info,inputter,"Jim Herdman"
+info,inputtime,2004/09/04 8:12AM
+info,umphome,bushg901
+info,ump1b,mccob104
+info,ump2b,(none)
+info,ump3b,(none)
+info,howscored,park
+info,pitches,none
+info,temp,0
+info,winddir,unknown
+info,windspeed,-1
+info,fieldcond,unknown
+info,precip,unknown
+info,sky,unknown
+info,timeofgame,117
+info,attendance,600
+info,wp,peter102
+info,lp,quinj102
+info,save,
+info,gwrbi,
+start,meyeb103,"Benny Meyer",0,1,9
+start,duncv101,"Vern Duncan",0,2,5
+start,zinng101,"Guy Zinn",0,3,8
+start,swach101,"Harry Swacina",0,4,3
+start,simmh101,"Hack Simmons",0,5,7
+start,knabo101,"Otto Knabe",0,6,4
+start,doolm101,"Mickey Doolin",0,7,6
+start,jackf101,"Fred Jacklitsch",0,8,2
+start,quinj102,"Jack Quinn",0,9,1
+start,shawa102,"Al Shaw",1,1,8
+start,myerh101,"Hap Myers",1,2,3
+start,evans101,"Steve Evans",1,3,7
+start,murpd106,"Danny Murphy",1,4,9
+start,hofms101,"Solly Hofman",1,5,4
+start,wistt101,"Tex Wisterzil",1,6,5
+start,gagne101,"Ed Gagnier",1,7,6
+start,owenf101,"Frank Owens",1,8,2
+start,peter102,"Rube Peters",1,9,1
+play,1,0,meyeb103,??,,5/P
+play,1,0,duncv101,??,,3/F
+play,1,0,zinng101,??,,S
+play,1,0,swach101,??,,SB2
+play,1,0,swach101,??,,S.2-H
+play,1,0,simmh101,??,,PO1(134)
+play,1,1,shawa102,??,,S
+play,1,1,myerh101,??,,13/SH.1-2
+play,1,1,evans101,??,,D.2-H
+play,1,1,murpd106,??,,4(B)6(2)/LDP
+play,2,0,simmh101,??,,9/F
+play,2,0,knabo101,??,,8/F
+play,2,0,doolm101,??,,S
+play,2,0,jackf101,??,,CS2(26)
+play,2,1,hofms101,??,,63
+play,2,1,wistt101,??,,S
+play,2,1,gagne101,??,,63.1-2
+play,2,1,owenf101,??,,D.2-H
+play,2,1,peter102,??,,43
+play,3,0,jackf101,??,,3/G
+play,3,0,quinj102,??,,53
+play,3,0,meyeb103,??,,9/F
+play,3,1,shawa102,??,,S
+play,3,1,myerh101,??,,S.1-2#
+play,3,1,evans101,??,,53.2-3;1-2
+play,3,1,murpd106,??,,S.3-H;2-H;B-2(TH)
+play,3,1,hofms101,??,,63
+play,3,1,wistt101,??,,D.2-H
+play,3,1,gagne101,??,,63
+play,4,0,duncv101,??,,8/F
+play,4,0,zinng101,??,,43
+play,4,0,swach101,??,,13
+play,4,1,owenf101,??,,NP
+sub,yound102,"Ducky Yount",0,9,1
+play,4,1,owenf101,??,,13
+play,4,1,peter102,??,,K
+play,4,1,shawa102,??,,163#
+play,5,0,simmh101,??,,9/F
+play,5,0,knabo101,??,,E6/G
+play,5,0,doolm101,??,,S.1-3
+play,5,0,jackf101,??,,SB2
+play,5,0,jackf101,??,,W
+play,5,0,yound102,??,,NP
+sub,russh101,"Harvey Russell",0,9,11
+play,5,0,russh101,??,,W.3-H(UR);2-3;1-2
+play,5,0,meyeb103,??,,46(1)/FO.3-H(UR);2-3
+play,5,0,duncv101,??,,4(1)/FO
+play,5,1,myerh101,??,,NP
+sub,ridgj101,"Jack Ridgway",0,9,1
+play,5,1,myerh101,??,,63
+play,5,1,evans101,??,,5/FL
+play,5,1,murpd106,??,,53
+play,6,0,zinng101,??,,W
+play,6,0,swach101,??,,8/L
+play,6,0,simmh101,??,,W.1-2
+play,6,0,knabo101,??,,64(1)3/GDP
+play,6,1,hofms101,??,,6/F
+play,6,1,wistt101,??,,S
+play,6,1,gagne101,??,,D.1-H
+play,6,1,owenf101,??,,PB.2-3#
+play,6,1,owenf101,??,,S.3-H
+play,6,1,peter102,??,,2/FL
+play,6,1,shawa102,??,,6/P
+play,7,0,doolm101,??,,63
+play,7,0,jackf101,??,,8/F
+play,7,0,ridgj101,??,,NP
+sub,boucm101,"Medric Boucher",0,9,11
+play,7,0,boucm101,??,,T
+play,7,0,meyeb103,??,,53
+play,7,1,myerh101,??,,NP
+sub,boucm101,"Medric Boucher",0,9,2
+play,7,1,myerh101,??,,NP
+sub,allej104,"John Allen",0,8,1
+play,7,1,myerh101,??,,K
+play,7,1,evans101,??,,3/G
+play,7,1,murpd106,??,,53
+play,8,0,duncv101,??,,K
+play,8,0,zinng101,??,,S
+play,8,0,swach101,??,,S.1-3
+play,8,0,simmh101,??,,7/SF.3-H;1-2(TH)
+play,8,0,knabo101,??,,8/F
+play,8,1,hofms101,??,,S
+play,8,1,wistt101,??,,HP.1-2
+play,8,1,gagne101,??,,13/SH.2-3;1-2
+play,8,1,owenf101,??,,W
+play,8,1,peter102,??,,W.3-H;2-3;1-2
+play,8,1,shawa102,??,,K
+play,8,1,myerh101,??,,T.3-H;2-H;1-H
+play,8,1,evans101,??,,7/F
+play,9,0,doolm101,??,,T7/F7L
+ladj,0,9
+play,9,0,boucm101,??,,63
+ladj,0,8
+play,9,0,allej104,??,,NP
+sub,wilhk101,"Kaiser Wilhelm",0,8,11
+ladj,0,8
+play,9,0,wilhk101,??,,D.3-H
+com,"$Boucher hit out of turn since he had entered game in 7th"
+com,"inning as pinch-hitter in 9th spot in batting order (Allen"
+com,"entered game in 8th spot at that time); Wilhelm then pinch-hit"
+com,"for Allen and was also out of turn; Brooklyn did not challenge"
+com,"so the Boucher and Wilhelm results counted"
+ladj,0,1
+play,9,0,meyeb103,??,,9/F
+play,9,0,duncv101,??,,4/P
+data,er,quinj102,5
+data,er,yound102,0
+data,er,ridgj101,2
+data,er,allej104,4
+data,er,peter102,3
