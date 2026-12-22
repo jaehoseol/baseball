@@ -25,6 +25,7 @@ DuckDB 파일은 만들지 않는다. `connect()` 가 메모리 DuckDB 에 Parqu
 
 - **`NP` 는 이벤트가 아니다.** 교체 위치 표시일 뿐이라 `event` 에 넣지 않는다. `event_seq` 는 실제 플레이만 0부터 센다.
 - `lineup.event_seq`, `pitching_change.event_seq` 는 그 교체가 **적용되는 첫 이벤트**다.
+- `game.league`: `AL NL FL NGL`(페더럴, 흑인 리그). 이벤트 파일의 확장자로 정하고, 모르는 확장자는 오류로 멈춘다. 인터리그 경기도 파일이 속한 리그, 즉 홈팀의 리그다.
 - 팀은 0 원정, 1 홈. `home_bats_first` 인 경기에서도 같다.
 - `result`: `S D DGR T HR W HP K FC E C FLE OUT`. 주루만 있는 플레이는 null. 고의사구는 `W` 이고 `is_ibb` 로 구분한다.
 - 타수(AB) = `is_pa and result not in ('W','HP','C') and not is_sh and not is_sf`
@@ -69,6 +70,6 @@ connect("data/warehouse").sql("select batter_id, count(*) from event where resul
 
 ## 아직 없는 것
 
-- `game_linescore`(이벤트에서 집계 가능), 리그 구분 컬럼, 시즌별 팀 이름·구단 계보
+- `game_linescore`(이벤트에서 집계 가능), 시즌별 팀 이름·구단 계보
 - as-of 집계(`baseball.features` 에서 만든다)
 - 모델과 예측 결과. 정본에서 다시 만들 수 없으므로 웨어하우스에 두지 않는다. ([0010](../decisions/0010-no-server-db-kbo-raw-on-google-drive.md))

@@ -6,7 +6,7 @@ seasons built with another version are rebuilt.
 
 import pyarrow as pa
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 _ID = [("game_id", pa.string()), ("event_seq", pa.int16())]
 
@@ -15,6 +15,7 @@ SEASON_TABLES: dict[str, pa.Schema] = {
     "game": pa.schema(
         [
             ("game_id", pa.string()),
+            ("league", pa.string()),  # AL NL FL (Federal) NGL (Negro leagues)
             ("date", pa.date32()),
             ("number", pa.int8()),  # 0 single game, 1/2 double-header
             ("visitor", pa.string()),

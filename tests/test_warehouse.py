@@ -87,8 +87,8 @@ def test_unknown_count_is_null(con):
 
 def test_game_columns(con):
     assert con.execute(
-        "select season, date, visitor, home, use_dh, home_bats_first from game where game_id = 'BOS201904090'"
-    ).fetchone() == (2019, dt.date(2019, 4, 9), "TOR", "BOS", True, False)
+        "select season, league, date, visitor, home, use_dh, home_bats_first from game where game_id = 'BOS201904090'"
+    ).fetchone() == (2019, "AL", dt.date(2019, 4, 9), "TOR", "BOS", True, False)
     assert con.execute("select home_bats_first from game where game_id = 'CIN190706092'").fetchone() == (True,)
 
 

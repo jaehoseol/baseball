@@ -8,6 +8,9 @@ from baseball.retro import Game, replay
 
 Rows = dict[str, list[tuple]]
 
+# the event file extension names the league; an unknown one must fail, not be guessed
+LEAGUES = {".EVA": "AL", ".EVN": "NL", ".EVF": "FL", ".EVR": "NGL"}
+
 
 def _info(game: Game) -> dict[str, str]:
     return {r.fields[0]: r.fields[1] for r in game.records if r.kind == "info" and len(r.fields) > 1}
@@ -63,7 +66,7 @@ def extract(game: Game, source_file: str) -> Rows:
 
     rows["game"] = [
         (
-            gid, dt.date(int(gid[3:7]), int(gid[7:9]), int(gid[9:11])), int(gid[11]),
+            gid, LEAGUES[source_file[-4:].upper()], dt.date(int(gid[3:7]), int(gid[7:9]), int(gid[9:11])), int(gid[11]),
             info.get("visteam"), info.get("hometeam"), info.get("site"),
             info.get("usedh", "").lower() == "true", info.get("htbf", "").lower() == "true",
             rep.totals.score(0), rep.totals.score(1), len(steps), info.get("pitches"), source_file,
