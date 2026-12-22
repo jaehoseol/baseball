@@ -70,6 +70,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0012 투수 교체 라벨의 정의](decisions/0012-pitching-change-label.md)
 - [0013 시대는 직전 시즌의 투수 운용 지표로](decisions/0013-era-as-pitcher-usage.md)
 - [0014 Player2Vec 의 입력](decisions/0014-player2vec-inputs.md)
+- [0015 Player2Vec 은 8차원 VAE](decisions/0015-player2vec-vae-8.md)
 
 ### 스펙
 

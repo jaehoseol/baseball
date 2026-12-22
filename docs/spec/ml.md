@@ -14,7 +14,9 @@
 - 일 단위 증분 누적 통계(`player_daily_stat`)에서 벡터를 뽑는다.
 - 저장: `embedding(person_id, kind, as_of_date, version, vec)`.
 - 입력 항목: 타석 결과 비율 8개, 구수 지표 3개, 구수 기록 유무 1개. ([0014](../decisions/0014-player2vec-inputs.md))
-- 잠재 차원과 N 은 미정이다.
+  계산은 `baseball.features` 의 `create_player_game_records`(경기별 횟수)와 `record_features`(횟수 합 → 비율) 한 곳에 둔다.
+- 모델: 8차원 VAE. ([0015](../decisions/0015-player2vec-vae-8.md)) 학습: `python -m baseball.learn.player2vec data/warehouse data/models --last-season 2026`
+- as-of 집계의 기간과 타석이 적은 선수의 처리는 미정이다.
 
 ## PC Score
 
