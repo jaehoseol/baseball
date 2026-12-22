@@ -210,11 +210,11 @@ class Engine:
         outs_made, runs = self._apply(outcome, batter, team, inning, raw)
         counts = self.replay.totals.counts[team]
         counts.update(outcome.counts)
-        for mod in event.modifiers:
-            if mod in ("GDP", "BGDP"):  # BGDP: the batter grounded into a double play
-                counts["GDP"] += 1
-            elif mod in ("SH", "SF"):
-                counts[mod] += 1
+        mods = set(event.modifiers)  # a modifier written twice (``/SF/SF``) counts once
+        if mods & {"GDP", "BGDP"} and "SH" not in mods:  # a sacrifice that ends in a double play is no GDP
+            counts["GDP"] += 1
+        counts["SH"] += "SH" in mods
+        counts["SF"] += "SF" in mods
         if outcome.pa_ends:
             self.pointer[team] = self.pointer[team] % 9 + 1
         self.replay.steps.append(Step(before, rec, event, outs_made, tuple(runs), outcome.pa_ends))
@@ -269,6 +269,8 @@ class Engine:
             end = adv.end
             if adv.out:
                 end = adv.end if _error_in(adv.params) else "X"
+            if adv.start == adv.end and out.dest.get(adv.start) == "X":
+                continue  # ``PO2(165).2-2``: the advance only repeats the base the out happened at
             out.dest[adv.start] = end
         return out
 

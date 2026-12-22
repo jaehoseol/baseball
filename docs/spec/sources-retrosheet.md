@@ -9,7 +9,7 @@ MLB 데이터는 이미 목표 포맷이므로 이 패키지는 **가져오기(f
 
 | 종류 | URL 규칙 | 비고 |
 |---|---|---|
-| 정규시즌 | `https://www.retrosheet.org/events/<연도>eve.zip` | 1907 이후. 우리 정본 대상 |
+| 정규시즌 | `https://www.retrosheet.org/events/<연도>eve.zip` | 1907~2026 모두 받아서 확인(2026-12-22). 우리 정본 대상 |
 | 정규시즌 10년 묶음 | `.../events/<연대>seve.zip` | 예: `1910seve.zip` |
 | 포스트시즌 | `.../events/<연도>post.zip` | |
 | 올스타 | `.../events/<연도>as.zip` | |

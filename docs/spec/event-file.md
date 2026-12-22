@@ -1,6 +1,6 @@
 # 이벤트 파일 서브셋과 KBO 확장
 
-- 상태: **Draft** — 파일·레코드 수준(아래 "파일 형식", "레코드 종류", `start`/`sub`/`play` 필드)은 10개 시즌 표본으로 검증 완료. 이벤트 문법("이벤트 문법" 절)은 상태 엔진으로 해석해서 11개 시즌 Game Log 와 대조했다([state-engine](state-engine.md)). 수정자(타구 방향·종류)는 문법만 읽고 해석하지 않았다. 전 시즌을 돌린 뒤 Stable 로 올린다
+- 상태: **Stable** — 1907~2026 정규시즌 전체(207,176경기)를 읽고 다시 써서 바이트가 모두 같았고, 상태 엔진으로 해석한 결과를 Game Log 와 대조했다([state-engine](state-engine.md)). 수정자(타구 방향·종류)는 문법만 읽고 해석하지 않았다. 포스트시즌·올스타·박스스코어 파일은 확인하지 않았다
 - 근거: [0001](../decisions/0001-event-file-as-canonical-format.md), [0002](../decisions/0002-data-scope-kbo-and-mlb.md)
 - 출처: https://www.retrosheet.org/eventfile.htm (2026-12-16 확인), 실제 파일 `2019BOS.EVA` 로 교차 확인
 
