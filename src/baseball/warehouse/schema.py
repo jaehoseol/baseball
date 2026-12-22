@@ -6,7 +6,7 @@ seasons built with another version are rebuilt.
 
 import pyarrow as pa
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 _ID = [("game_id", pa.string()), ("event_seq", pa.int16())]
 
@@ -86,6 +86,8 @@ SEASON_TABLES: dict[str, pa.Schema] = {
             ("team", pa.int8()),  # fielding team
             ("pitcher_out", pa.string()),
             ("pitcher_in", pa.string()),
+            ("balls", pa.int8()),  # count when the change was made, null if unknown
+            ("strikes", pa.int8()),
         ]
     ),
     "anomaly": pa.schema([("game_id", pa.string()), ("kind", pa.string()), ("detail", pa.string())]),

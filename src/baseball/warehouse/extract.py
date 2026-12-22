@@ -44,17 +44,21 @@ def extract(game: Game, source_file: str) -> Rows:
     # substitutions take effect at the next real event
     seq = entry = 0
     pitcher: list[str | None] = [None, None]
+    marker_count = ""  # count on the NP record that marks the current substitution point
     parsed = {id(s.record) for s in steps}
     for r in game.records:
         if r.kind == "play" and id(r) in parsed:
             seq += 1
+            marker_count = ""
+        elif r.kind == "play":
+            marker_count = r.fields[3]
         elif r.kind in ("start", "sub"):
             pid, team, order, pos = r.fields[0], int(r.fields[2]), int(r.fields[3]), int(r.fields[4])
             rows["lineup"].append((gid, entry, seq, r.kind == "start", team, order, pos, pid))
             entry += 1
             if pos == 1:
                 if r.kind == "sub" and pitcher[team] != pid:
-                    rows["pitching_change"].append((gid, seq, team, pitcher[team], pid))
+                    rows["pitching_change"].append((gid, seq, team, pitcher[team], pid, *_count(marker_count)))
                 pitcher[team] = pid
 
     rows["game"] = [

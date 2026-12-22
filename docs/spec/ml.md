@@ -17,8 +17,10 @@
 
 ## PC Score
 
-- 투수 교체 확률. 라벨은 `sub` 레코드의 투수 교체에서 파생하며 정의는 한 곳에서만 둔다.
-- 교체 시점의 정의(타석 사이, 타석 도중 등)는 구현 전에 정한다. ([open-questions](../open-questions.md))
+- 투수 교체 확률. 라벨은 "같은 팀의 다음 수비 타석을 다른 투수가 끝내는가"다. ([0012](../decisions/0012-pitching-change-label.md))
+- 구현: `baseball.features.create_pitching_change_label`. 뷰 `pitching_change_label(season, game_id, event_seq, pitcher_id, replaced)`.
+- MLB 1907~2026: 타석 15,833,310개 중 라벨 15,418,958개, "예" 777,857개(5.0%).
+  "예"의 비율은 1910년대 1.6%, 1980년대 4.6%, 2020년대 9.0%로 시대에 따라 크게 다르다. 학습 시즌을 고를 때 고려한다.
 - 입력: 상황 + 투수/타자 임베딩. 모델 구조는 미정이다. (기존은 LSTM 기반)
 
 ## model package

@@ -29,8 +29,9 @@ DuckDB 파일은 만들지 않는다. `connect()` 가 메모리 DuckDB 에 Parqu
 - `result`: `S D DGR T HR W HP K FC E C FLE OUT`. 주루만 있는 플레이는 null. 고의사구는 `W` 이고 `is_ibb` 로 구분한다.
 - 타수(AB) = `is_pa and result not in ('W','HP','C') and not is_sh and not is_sf`
 - `balls`, `strikes` 는 모르면 null 이다.
+- `pitching_change.balls`, `strikes` 는 교체 때의 카운트다. 507,194건에만 있고 2000년 이후는 모두 있다. 0-0 이 아니면 타석 도중 교체다(4,381건).
 - `runner_move.base_to`: `1 2 3 H`, 아웃은 `X`. 제자리에 머문 주자는 행이 없다.
-- `pitching_change` 에는 특이한 행이 있다. 라벨을 만들 때 다뤄야 한다. ([open-questions](../open-questions.md) #6)
+- `pitching_change` 에는 특이한 행이 있다. 교체 라벨은 이 표가 아니라 `event` 에서 계산한다. ([0012](../decisions/0012-pitching-change-label.md))
   - 같은 시점에 두 번 교체 136건. 예: `BSN190809180` 에서 매턴이 공 하나만 던지고 내려갔다.
   - 뒤따르는 이벤트가 없는 교체 61건. 예: `WAS201809260` 교체 직후 비로 종료.
 

@@ -67,6 +67,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0009 단일 네임스페이스와 역할 이름](decisions/0009-single-namespace-and-role-names.md)
 - [0010 서버 DB 없음, KBO raw 는 Google Drive](decisions/0010-no-server-db-kbo-raw-on-google-drive.md)
 - [0011 선수 ID 는 리그 접두어로 구분](decisions/0011-person-id-by-league-prefix.md)
+- [0012 투수 교체 라벨의 정의](decisions/0012-pitching-change-label.md)
 
 ### 스펙
 
