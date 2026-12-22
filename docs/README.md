@@ -69,6 +69,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0011 선수 ID 는 리그 접두어로 구분](decisions/0011-person-id-by-league-prefix.md)
 - [0012 투수 교체 라벨의 정의](decisions/0012-pitching-change-label.md)
 - [0013 시대는 직전 시즌의 투수 운용 지표로](decisions/0013-era-as-pitcher-usage.md)
+- [0014 Player2Vec 의 입력](decisions/0014-player2vec-inputs.md)
 
 ### 스펙
 

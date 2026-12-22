@@ -13,7 +13,8 @@
 - 입력은 **as-of 집계**다. 경기 날짜 이전까지의 기록(시즌 누적 + 최근 N경기)만 쓴다.
 - 일 단위 증분 누적 통계(`player_daily_stat`)에서 벡터를 뽑는다.
 - 저장: `embedding(person_id, kind, as_of_date, version, vec)`.
-- 잠재 차원, N, 집계 지표 목록은 미정이다. (기존은 17차원이었다. 초기값으로만 참고한다.)
+- 입력 항목: 타석 결과 비율 8개, 구수 지표 3개, 구수 기록 유무 1개. ([0014](../decisions/0014-player2vec-inputs.md))
+- 잠재 차원과 N 은 미정이다.
 
 ## PC Score
 
