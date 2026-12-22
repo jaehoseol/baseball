@@ -45,6 +45,9 @@ class Step:
     outs_made: int
     runs: tuple[str, ...]  # ids of the runners who scored
     batter_completed: bool
+    kind: str  # result for the batter (S D T DGR HR W HP K FC E C FLE OUT), "" for runner-only plays
+    moves: tuple[tuple[str, str, str], ...]  # (player id, from B/1/2/3, to 1/2/3/H/X); staying put is left out
+    counts: dict[str, int]  # what this play adds to the batting team's totals
 
 
 @dataclass
@@ -207,17 +210,22 @@ class Engine:
             return
         if event.basic != "NP":
             self.real_plays += 1
-        outs_made, runs = self._apply(outcome, batter, team, inning, raw)
-        counts = self.replay.totals.counts[team]
-        counts.update(outcome.counts)
+        outs_made, runs, moves = self._apply(outcome, batter, team, inning, raw)
+        counts = outcome.counts
         mods = set(event.modifiers)  # a modifier written twice (``/SF/SF``) counts once
         if mods & {"GDP", "BGDP"} and "SH" not in mods:  # a sacrifice that ends in a double play is no GDP
             counts["GDP"] += 1
         counts["SH"] += "SH" in mods
         counts["SF"] += "SF" in mods
+        self.replay.totals.counts[team].update(counts)
         if outcome.pa_ends:
             self.pointer[team] = self.pointer[team] % 9 + 1
-        self.replay.steps.append(Step(before, rec, event, outs_made, tuple(runs), outcome.pa_ends))
+        self.replay.steps.append(
+            Step(
+                before, rec, event, outs_made, tuple(runs), outcome.pa_ends, outcome.kind, moves,
+                {k: v for k, v in counts.items() if v},
+            )
+        )
 
     # -- semantics -------------------------------------------------------
     def _runner_event(self, token: str, out: _Outcome) -> None:
@@ -279,7 +287,7 @@ class Engine:
         m = re.match(r"^(S|D|T|DGR|HR|H)(\d*)$", head)
         if m:
             kind = m.group(1)
-            out.kind = kind
+            out.kind = "HR" if kind == "H" else kind
             out.dest["B"] = _HIT_DEST[kind]
             c["H"] += 1
             c["2B"] += kind in ("D", "DGR")
@@ -373,7 +381,8 @@ class Engine:
         t = self.replay.totals
         t.outs += outs_made
         t.runs_by_inning[team][inning] += len(runs)
-        return outs_made, runs
+        moves = tuple((ids[src], src, dst) for src, dst in dests.items() if src != dst)
+        return outs_made, runs, moves
 
 
 def replay(game: Game) -> Replay:

@@ -1,0 +1,108 @@
+"""Builds the Parquet tables from event files, one season at a time.
+
+Input:  <events>/<year>/*.EV?  (canonical, never modified)
+Output: <root>/<table>/season=<year>/data.parquet and <root>/_meta/<year>.json
+
+A season is skipped when its input files, the code that produces the rows and
+the schema version are unchanged.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import multiprocessing
+import os
+from collections.abc import Iterable
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+import baseball.retro
+from baseball.retro import EventFile
+from baseball.warehouse.extract import extract
+from baseball.warehouse.schema import SCHEMA_VERSION, SEASON_TABLES
+
+# table -> file in Retrosheet's biodata.zip; columns are kept as published, as text
+MASTER_FILES = {"person": "biofile0.csv", "team": "teams0.csv", "park": "ballparks0.csv"}
+
+
+def event_files(season_dir: Path) -> list[Path]:
+    return sorted(p for p in season_dir.iterdir() if p.suffix.upper().startswith(".EV"))
+
+
+def _code_hash() -> str:
+    """Hash of the modules that decide what the rows contain."""
+    h = hashlib.sha256()
+    for package in (Path(baseball.retro.__file__).parent, Path(__file__).parent):
+        for path in sorted(package.glob("*.py")):
+            h.update(path.name.encode() + path.read_bytes())
+    return h.hexdigest()
+
+
+def _fingerprint(paths: list[Path]) -> dict:
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "code": _code_hash(),
+        "inputs": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
+    }
+
+
+def _write(table: pa.Table, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    pq.write_table(table, tmp, compression="zstd")
+    os.replace(tmp, path)
+
+
+def build_season(season_dir: Path, root: Path) -> dict:
+    """Build one season; returns its meta with ``skipped`` telling whether anything was done."""
+    season = season_dir.name
+    paths = event_files(season_dir)
+    if not paths:
+        raise FileNotFoundError(f"no event files in {season_dir}")
+    meta_path = root / "_meta" / f"{season}.json"
+    fingerprint = _fingerprint(paths)
+    if meta_path.exists():
+        old = json.loads(meta_path.read_text())
+        if old["fingerprint"] == fingerprint:
+            return {**old, "skipped": True}
+        meta_path.unlink()  # an interrupted rebuild must not look finished
+
+    rows: dict[str, list[tuple]] = {name: [] for name in SEASON_TABLES}
+    for path in paths:
+        for game in EventFile.read(path).games:
+            for name, new in extract(game, path.name).items():
+                rows[name].extend(new)
+    for name, schema in SEASON_TABLES.items():
+        columns = list(zip(*rows[name])) or [[] for _ in schema]
+        arrays = [pa.array(col, type=f.type) for col, f in zip(columns, schema, strict=True)]
+        _write(pa.Table.from_arrays(arrays, schema=schema), root / name / f"season={season}" / "data.parquet")
+
+    meta = {"season": int(season), "fingerprint": fingerprint, "rows": {k: len(v) for k, v in rows.items()}}
+    meta_path.parent.mkdir(parents=True, exist_ok=True)
+    meta_path.write_text(json.dumps(meta, indent=1))
+    return {**meta, "skipped": False}
+
+
+def build_masters(bio_dir: Path, root: Path) -> None:
+    for name, filename in MASTER_FILES.items():
+        with open(bio_dir / filename, encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            records = list(reader)
+        columns = {c: pa.array([r[c] or None for r in records], pa.string()) for c in reader.fieldnames}
+        _write(pa.table(columns), root / name / "data.parquet")
+
+
+def build(events: Path, root: Path, seasons: Iterable[int] | None = None, jobs: int | None = None) -> list[dict]:
+    wanted = {str(s) for s in seasons} if seasons is not None else None
+    dirs = sorted(d for d in events.iterdir() if d.name.isdigit() and (wanted is None or d.name in wanted))
+    if wanted is not None and (missing := wanted - {d.name for d in dirs}):
+        raise FileNotFoundError(f"no event files for seasons {sorted(missing)} in {events}")
+    # spawn: forking a process that has DuckDB or Arrow threads can deadlock
+    context = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(max_workers=jobs, mp_context=context) as pool:
+        return list(pool.map(build_season, dirs, [root] * len(dirs)))

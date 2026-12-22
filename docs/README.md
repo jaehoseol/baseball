@@ -66,12 +66,13 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0008 Player2Vec 은 as-of 방식](decisions/0008-player2vec-as-of.md)
 - [0009 단일 네임스페이스와 역할 이름](decisions/0009-single-namespace-and-role-names.md)
 - [0010 서버 DB 없음, KBO raw 는 Google Drive](decisions/0010-no-server-db-kbo-raw-on-google-drive.md)
+- [0011 선수 ID 는 리그 접두어로 구분](decisions/0011-person-id-by-league-prefix.md)
 
 ### 스펙
 
 - [event-file](spec/event-file.md) 이벤트 파일 서브셋과 KBO 확장
 - [ids](spec/ids.md) person_id, game_id, franchise / team_season
-- [schema](spec/schema.md) Parquet/DuckDB 테이블 개요
+- [schema](spec/schema.md) 웨어하우스 테이블, 빌드, 검증 결과
 - [state-engine](spec/state-engine.md) 상태 엔진 규칙, Game Log 대조 결과
 - [sources-retrosheet](spec/sources-retrosheet.md) MLB Retrosheet 가져오기, 파일 위치·규칙·제약
 - [kbo-adapter](spec/kbo-adapter.md) raw 저장소, 작업 상태 큐, 파서 검증

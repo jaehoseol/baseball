@@ -1,7 +1,7 @@
 # ID 규약
 
 - 상태: **Draft**
-- 근거: [0002](../decisions/0002-data-scope-kbo-and-mlb.md)
+- 근거: [0002](../decisions/0002-data-scope-kbo-and-mlb.md), [0011](../decisions/0011-person-id-by-league-prefix.md)
 
 ## game_id
 
@@ -10,13 +10,12 @@ Retrosheet 규약을 따른다: `<홈팀 3자 코드>YYYYMMDD<N>` (N 은 더블�
 
 ## person_id
 
-- 내부 ID 는 불투명(opaque) 값이다. 이름에서 만들지 않는다. 한글 이름에는 Retrosheet 식(성 4자 + 이름 1자 + 번호) 규칙을 적용할 수 없다.
-- 이벤트 파일 안에서는 8자 형태로 쓴다. 예: `k0000123` (형식은 확정 전).
-- 외부 ID 와의 매핑은 `person_source_id(person_id, source, source_id)` 로 한다.
-  - MLB: Retrosheet ID(`biofile0.csv` 의 `id`)를 그대로 `source = 'retrosheet'` 로 매핑한다. ([sources-retrosheet](sources-retrosheet.md))
-  - 이벤트 파일에는 `biofile0.csv` 에 없는 ID 가 있다: 기록원(`info,oscorer`)의 `*701` 형태 ID, 자리표시자 `(none)`.
-  - KBO: KBO 사이트의 선수 코드를 `source = 'kbo'` 로 매핑한다.
-- 동명이인과 개명은 이 매핑 테이블에서만 처리한다.
+8자이고 형식으로 리그를 구분한다. ([0011](../decisions/0011-person-id-by-league-prefix.md))
+
+- MLB: Retrosheet ID 그대로. 예: `ohtas001`
+- KBO: `kbo` + KBO 사이트 선수 코드 5자리. 예: `kbo12345`
+- 여러 리그를 뛴 선수를 잇는 매핑 테이블은 필요해질 때 추가한다.
+- 이벤트 파일에는 `biofile0.csv` 에 없는 ID 가 있다: 기록원(`info,oscorer`)의 `*701` 형태 ID, 자리표시자 `(none)`. 웨어하우스에는 넣지 않는다.
 
 ## franchise / team_season
 
