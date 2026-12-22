@@ -1,7 +1,7 @@
 # KBO 어댑터: raw 저장소, 작업 상태 큐, 파서 검증
 
 - 상태: **Draft**
-- 근거: [0005](../decisions/0005-no-legacy-data-recrawl.md), [0006](../decisions/0006-mlb-first-implementation-order.md)
+- 근거: [0005](../decisions/0005-no-legacy-data-recrawl.md), [0006](../decisions/0006-mlb-first-implementation-order.md), [0010](../decisions/0010-no-server-db-kbo-raw-on-google-drive.md)
 
 KBO 에 대한 지식은 `baseball.sources.kbo` 아래 `collect` 와 `parse` 두 하위 패키지에만 둔다.
 
@@ -11,11 +11,15 @@ KBO 에 대한 지식은 `baseball.sources.kbo` 아래 `collect` 와 `parse` 두
 - 파싱은 하지 않는다. 산출물은 **불변 raw 저장소**다.
   - 경로 규약 예: `source/game_id/종류/수집시각.html` (확정 전)
   - 파일 해시와 수집 메타데이터를 manifest 로 남긴다.
+  - 보관은 월별 압축 묶음으로 Google Drive 에 한다(파일당 7MB 미만). 묶음의 sha256 과 Drive 파일 ID 를 git 의 manifest 에 두고, 받을 때마다 대조한다.
+- 사이트 응답에서 확인한 것(2026-12-22):
+  - 일정(`GetScheduleList`)은 브라우저 `User-Agent`·`Referer` 와 `srIdList=0, 9` 로 요청했을 때 JSON 이 왔다. 이 셋이 없던 첫 요청에는 **HTTP 200 으로 오류 페이지**가 왔다(셋 중 무엇이 원인인지는 가리지 않았다). 상태 코드만으로 성공을 판단하면 안 된다.
+  - 2010년과 2019년 각 3경기에서 중계 텍스트와 박스스코어를 받았다.
 - 덮어쓰는 캐시는 쓰지 않는다. 파서가 바뀌면 raw 에서 다시 처리한다.
 
 ## 작업 상태 큐
 
-작업 상태를 불리언 플래그로 두지 않고 테이블로 둔다.
+작업 상태를 불리언 플래그로 두지 않고 테이블로 둔다. 서버 DB 는 쓰지 않는다(저장 형식은 미정).
 
 `(game_id, stage, status, parser_version, fail_reason, attempts)`
 

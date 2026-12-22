@@ -11,7 +11,7 @@
 | 5 | franchise 3자 코드 목록, `person_id` 8자 형식 | `baseball.retro` 착수 시 | [ids](spec/ids.md) |
 | 6 | 투수 교체 라벨의 시점 정의 | `baseball.features`·`learn` 착수 시 | [ml](spec/ml.md) |
 | 7 | Player2Vec 집계 지표, 최근 N경기 N, 잠재 차원 | `baseball.features`·`learn` 착수 시 | [ml](spec/ml.md) |
-| 8 | 서빙용 서버 DB 가 필요해지는 조건 | 서빙 요구가 생길 때 | [0003](decisions/0003-files-canonical-parquet-duckdb.md) |
+| 8 | 학습된 모델 파일의 보관 위치(git 또는 Google Drive). 크기를 보고 정한다 | `baseball.learn` 착수 시 | [0010](decisions/0010-no-server-db-kbo-raw-on-google-drive.md) |
 | 9 | `biofile0.csv` 의 키·몸무게는 현재 기준 한 값이다. as-of 방식에서 Player2Vec 입력으로 써도 되는가(시점 누수) | `baseball.features` 착수 시 | [0008](decisions/0008-player2vec-as-of.md) |
 | 10 | 기록원(`oscorer`) ID 를 `person` 에 넣을 것인가, 별도로 둘 것인가 | `baseball.warehouse` 착수 시 | [ids](spec/ids.md) |
 | 12 | 일괄 zip(`allevr` 등)과 10년 묶음 zip 의 내용, 시즌 zip 과의 중복 여부 | `baseball.sources.retrosheet` 착수 시 | [sources-retrosheet](spec/sources-retrosheet.md) |

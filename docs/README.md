@@ -65,6 +65,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0007 PyTorch](decisions/0007-pytorch.md)
 - [0008 Player2Vec 은 as-of 방식](decisions/0008-player2vec-as-of.md)
 - [0009 단일 네임스페이스와 역할 이름](decisions/0009-single-namespace-and-role-names.md)
+- [0010 서버 DB 없음, KBO raw 는 Google Drive](decisions/0010-no-server-db-kbo-raw-on-google-drive.md)
 
 ### 스펙
 
