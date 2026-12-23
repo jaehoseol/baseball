@@ -3,6 +3,15 @@
 - 상태: **Draft**
 - 근거: [0005](../decisions/0005-no-legacy-data-recrawl.md), [0006](../decisions/0006-mlb-first-implementation-order.md), [0010](../decisions/0010-no-server-db-kbo-raw-on-google-drive.md)
 
+> **수집 보류 (2026-12-23).** koreabaseball.com 은 사전 승인 없는 자동 수집을 금지한다. KBO 의 서면 동의나 공식 API 를 얻기 전에는
+> 이 사이트에 자동 요청을 보내지 않는다.
+>
+> - `robots.txt`: `User-agent: *` 에 `Disallow: /`. 첫 줄은 "본 사이트의 데이터를 사전 승인 없이 자동 수집·크롤링·복제하는 행위를 금지합니다."
+> - [이용약관](https://www.koreabaseball.com/Etc/Policy.aspx) "크롤링 등 자동화 수집 행위의 금지": 사전 서면 동의 또는 공식 API 없이 자동화 수단으로 대량 반복 수집하는 것을 금지한다.
+>   수집한 데이터의 재배포, 타 플랫폼 연동, 2차 가공 활용도 금지한다.
+>
+> 아래의 "사이트 응답에서 확인한 것"은 이 규정을 확인하기 전에 시험한 결과다.
+
 KBO 에 대한 지식은 `baseball.sources.kbo` 아래 `collect` 와 `parse` 두 하위 패키지에만 둔다.
 
 ## baseball.sources.kbo.collect
