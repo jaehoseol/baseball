@@ -70,5 +70,7 @@ def _chain(model: Matchup, steps, pitcher, batters, hands, league, matchup, stat
             reached[..., TOP] += r[..., TOP + 1 - scored :].sum(-1)
         done += reached[:, END]
         alive = reached[:, :STATES]
+        if alive.sum((1, 2)).max() < 1e-3:
+            break
         situation[..., MATCHUP.index("batters_faced")] += 1
     return done + alive.sum(1)

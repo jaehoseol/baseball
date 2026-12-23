@@ -130,3 +130,29 @@ def test_chain_adds_up_the_plate_appearances():
     assert dist[1, :5] == pytest.approx(q**k * (1 - q), abs=1e-4)  # one out to go
     assert dist[0, :5] == pytest.approx((k + 1) * (k + 2) / 2 * q**k * (1 - q) ** 3, abs=1e-4)  # three to go
     assert dist.sum(1) == pytest.approx([1, 1], abs=1e-5)
+
+
+def test_pc_score_prefers_the_better_pitcher(con):
+    torch = pytest.importorskip("torch")
+    from baseball.features import WinTable
+    from baseball.learn.matchup import Matchup
+    from baseball.learn.pc_score import pc_score
+    from baseball.learn.player2vec import Player2Vec
+
+    moves = np.zeros((STATES, len(PA_OUTCOMES) + 1, STATES + 1, MAX_RUNS + 1))
+    for s in range(STATES):
+        moves[s, :-1, s + 8 if s < 16 else END, 0] = 1
+        moves[s, HR] = 0
+        moves[s, HR, s, 1] = 1
+    scoring = np.tile(np.r_[0.7, 0.3, np.zeros(9)], (2, 1))
+    data = load_innings(con, 2001, 2001, walk_offs=True)
+    data = {k: v[:3] for k, v in data.items()}
+    better, worse = data["pitcher"][[1, 1]]
+    better[HR] /= 5
+    worse[HR] *= 5
+    others = {"moment": np.array([1, 2]), "pitcher": np.stack([better, worse]), "pitcher_left": np.zeros(2)}
+    torch.manual_seed(0)
+    out = pc_score(Matchup(Player2Vec(), Player2Vec()).eval(), moves, (WinTable(scoring, scoring),) * 2, data, others)
+    assert np.isnan(out["pc_score"][0])  # nobody to compare with
+    assert out["pc_score"][1] > 0 > out["pc_score"][2]
+    assert out["other_runs"][1] < out["runs"][1]

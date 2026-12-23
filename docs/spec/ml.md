@@ -27,8 +27,9 @@
 2. 실점 예측: 구현됨. ([0022](../decisions/0022-runs-then-win-probability.md)) `baseball.features.load_innings`·`run_transitions`,
    `baseball.learn.runs.run_distribution`. 0점부터 10점 이상까지의 확률을 준다.
 3. 두 투수의 비교: 대안 투수의 목록(`create_bullpen`, `load_alternatives`)과 각자의 예상 실점(`replace_pitcher`)까지 구현됨.
-   ([0023](../decisions/0023-available-relievers.md)) 여러 대안 중 누구와 비교할지는 미정.
-4. 승리 확률로 변환: 미정.
+   ([0023](../decisions/0023-available-relievers.md)) 대안들의 평균과 비교한다. ([0024](../decisions/0024-compare-with-the-average-alternative.md))
+4. 승리 확률로 변환: 구현됨. ([0025](../decisions/0025-win-probability-table.md)) `baseball.features.win_tables`.
+   1~4를 이은 것이 `baseball.learn.pc_score.pc_score` 다.
 
 ## 감독 기준점
 
@@ -79,4 +80,4 @@ log loss, 낮을수록 좋다. 항상 평균 비율로 답하면 0.2803. 신경�
 
 ## WP / RE / LI
 
-신경망 없이 `event` 테이블의 경험적 표(예: RE24)로 충분한지 먼저 확인한다. 필요할 때만 모델을 얹는다.
+WP 는 신경망 없이 득점 분포로 계산한 표를 쓴다. ([0025](../decisions/0025-win-probability-table.md)) RE 와 LI 는 미정이다.

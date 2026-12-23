@@ -79,6 +79,8 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0021 타석 결과는 공식을 출발점으로 신경망이 보정해 예측한다](decisions/0021-matchup-model.md)
 - [0022 위험은 이닝의 예상 실점으로, 최종 PC Score 는 승리 확률로](decisions/0022-runs-then-win-probability.md)
 - [0023 대안 투수는 최근 10일 안에 그 팀에서 주로 구원으로 던진 투수](decisions/0023-available-relievers.md)
+- [0024 PC Score 는 대안 투수들의 평균과 비교](decisions/0024-compare-with-the-average-alternative.md)
+- [0025 승리 확률은 이닝별 득점 분포로 계산한 표에서](decisions/0025-win-probability-table.md)
 
 ### 스펙
 
