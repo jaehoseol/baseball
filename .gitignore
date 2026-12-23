@@ -5,3 +5,5 @@ __pycache__/
 .pytest_cache/
 # Downloaded Retrosheet data lives outside git; see docs/spec/sources-retrosheet.md
 /data/
+# DuckDB spills here when memory runs short
+/.tmp/

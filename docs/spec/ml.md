@@ -1,7 +1,7 @@
 # ML: Player2Vec, PC Score, model package
 
 - 상태: **Draft**
-- 근거: [0006](../decisions/0006-mlb-first-implementation-order.md), [0007](../decisions/0007-pytorch.md), [0008](../decisions/0008-player2vec-as-of.md), [0012](../decisions/0012-pitching-change-label.md)~[0019](../decisions/0019-pc-score-is-the-benefit-of-a-change.md)
+- 근거: [0006](../decisions/0006-mlb-first-implementation-order.md), [0007](../decisions/0007-pytorch.md), [0008](../decisions/0008-player2vec-as-of.md), [0012](../decisions/0012-pitching-change-label.md)~[0021](../decisions/0021-matchup-model.md)
 
 구현 위치: 피처·집계는 `baseball.features`, 학습은 `baseball.learn`, 예측은 `baseball.predict`.
 
@@ -19,7 +19,13 @@
 
 ## PC Score
 
-지금 투수를 바꾸면 그대로 둘 때보다 얼마나 유리한가. 계산 방법은 미정이다. ([0019](../decisions/0019-pc-score-is-the-benefit-of-a-change.md))
+지금 투수를 바꾸면 그대로 둘 때보다 얼마나 유리한가. ([0019](../decisions/0019-pc-score-is-the-benefit-of-a-change.md))
+현재 투수와 대안 투수의 위험을 함께 보여 준다. ([0020](../decisions/0020-show-both-risks.md))
+
+1. 타석 결과 예측: 구현됨. ([0021](../decisions/0021-matchup-model.md)) 입력은 `baseball.features.create_matchups`·`load_matchups`, 학습은
+   `python -m baseball.learn.matchup data/warehouse data/models --last-season 2015`(같은 시즌까지 학습한 두 벡터가 먼저 있어야 한다. 약 1분 40초).
+2. 실점 예측: 미정.
+3. 두 투수의 비교: 미정.
 
 ## 감독 기준점
 
