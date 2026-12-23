@@ -77,6 +77,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0019 PC Score 는 "바꾸면 얼마나 유리한가"](decisions/0019-pc-score-is-the-benefit-of-a-change.md)
 - [0020 현재 투수의 위험과 대안 투수의 위험을 함께 보여 준다](decisions/0020-show-both-risks.md)
 - [0021 타석 결과는 공식을 출발점으로 신경망이 보정해 예측한다](decisions/0021-matchup-model.md)
+- [0022 위험은 이닝의 예상 실점으로, 최종 PC Score 는 승리 확률로](decisions/0022-runs-then-win-probability.md)
 
 ### 스펙
 

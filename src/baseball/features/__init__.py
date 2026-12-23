@@ -1,6 +1,7 @@
 """Model inputs and labels computed from the warehouse, shared by learning and prediction."""
 
 from baseball.features.asof import create_asof_records
+from baseball.features.innings import END, MAX_RUNS, STATES, load_innings, run_transitions
 from baseball.features.labels import create_pitching_change_label
 from baseball.features.matchup import MATCHUP, PA_OUTCOMES, create_matchups, load_matchups
 from baseball.features.player_record import (
@@ -16,18 +17,23 @@ from baseball.features.usage import create_pitcher_usage
 
 __all__ = [
     "COUNTS",
+    "END",
     "FEATURES",
     "KINDS",
     "MATCHUP",
+    "MAX_RUNS",
     "PA_OUTCOMES",
     "SITUATION",
+    "STATES",
     "create_asof_records",
     "create_matchups",
     "create_pitcher_usage",
     "create_pitching_change_label",
     "create_pitching_situation",
     "create_player_game_records",
+    "load_innings",
     "load_matchups",
     "record_features",
     "record_noise",
+    "run_transitions",
 ]

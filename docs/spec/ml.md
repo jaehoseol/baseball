@@ -1,7 +1,7 @@
 # ML: Player2Vec, PC Score, model package
 
 - 상태: **Draft**
-- 근거: [0006](../decisions/0006-mlb-first-implementation-order.md), [0007](../decisions/0007-pytorch.md), [0008](../decisions/0008-player2vec-as-of.md), [0012](../decisions/0012-pitching-change-label.md)~[0021](../decisions/0021-matchup-model.md)
+- 근거: [0006](../decisions/0006-mlb-first-implementation-order.md), [0007](../decisions/0007-pytorch.md), [0008](../decisions/0008-player2vec-as-of.md), [0012](../decisions/0012-pitching-change-label.md)~[0022](../decisions/0022-runs-then-win-probability.md)
 
 구현 위치: 피처·집계는 `baseball.features`, 학습은 `baseball.learn`, 예측은 `baseball.predict`.
 
@@ -24,8 +24,10 @@
 
 1. 타석 결과 예측: 구현됨. ([0021](../decisions/0021-matchup-model.md)) 입력은 `baseball.features.create_matchups`·`load_matchups`, 학습은
    `python -m baseball.learn.matchup data/warehouse data/models --last-season 2015`(같은 시즌까지 학습한 두 벡터가 먼저 있어야 한다. 약 1분 40초).
-2. 실점 예측: 미정.
-3. 두 투수의 비교: 미정.
+2. 실점 예측: 구현됨. ([0022](../decisions/0022-runs-then-win-probability.md)) `baseball.features.load_innings`·`run_transitions`,
+   `baseball.learn.runs.run_distribution`. 0점부터 10점 이상까지의 확률을 준다.
+3. 두 투수의 비교: 미정. 대안 투수의 목록이 먼저 필요하다.
+4. 승리 확률로 변환: 미정.
 
 ## 감독 기준점
 

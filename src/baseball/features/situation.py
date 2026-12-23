@@ -35,7 +35,7 @@ with e as (
   select season, game_id, team, batting_order, event_seq, arg_max(person_id, entry_seq) as person_id
   from lineup where batting_order > 0 group by all
 )
-select t.season, t.game_id, t.event_seq, t.pitcher_id, bats.person_id as next_batter_id,
+select t.season, t.game_id, t.event_seq, t.pitcher_id, t.batting_team, t.next_slot, bats.person_id as next_batter_id,
   t.inning, over as inning_over, t.outs + outs_made as outs,
   not over and next_1b is not null as on_1b,
   not over and next_2b is not null as on_2b,

@@ -15,7 +15,11 @@ MATCHUP = (
     "outs", "on_1b", "on_2b", "on_3b", "inning", "lead", "batters_faced", "runs_allowed", "bats_at_home",
 )  # fmt: skip
 
-_SQL = """
+# index into PA_OUTCOMES
+OUTCOME = """case result when 'K' then 0 when 'W' then 1 when 'HP' then 2 when 'S' then 3 when 'D' then 4 when 'DGR' then 4
+    when 'T' then 5 when 'HR' then 6 else 7 end"""
+
+_SQL = f"""
 create or replace temp view matchup as
 with e as (
   select *, count(*) filter (is_pa) over before as faced, sum(runs) over before as allowed
@@ -23,8 +27,7 @@ with e as (
     rows between unbounded preceding and 1 preceding)
 )
 select e.season, e.game_id, event_seq, pitcher_id, batter_id, league,
-  case result when 'K' then 0 when 'W' then 1 when 'HP' then 2 when 'S' then 3 when 'D' then 4 when 'DGR' then 4
-    when 'T' then 5 when 'HR' then 6 else 7 end as outcome,
+  {OUTCOME} as outcome,
   p.throws = 'L' as pitcher_left, b.bats = 'L' as batter_left, b.bats = 'B' as batter_switch,
   outs, runner_1b is not null as on_1b, runner_2b is not null as on_2b, runner_3b is not null as on_3b, inning,
   case when batting_team = 0 then e.score_home - e.score_visitor else e.score_visitor - e.score_home end as lead,
