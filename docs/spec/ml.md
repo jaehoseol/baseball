@@ -10,13 +10,12 @@
 ## Pitcher2Vec / Batter2Vec
 
 - 투수와 타자를 별도 모델로 분리한다. 개념은 기존과 같다: 선수 기록 집계 → VAE 잠재 벡터.
-- 입력은 **as-of 집계**다. 경기 날짜 이전까지의 기록(시즌 누적 + 최근 N경기)만 쓴다.
-- 일 단위 증분 누적 통계(`player_daily_stat`)에서 벡터를 뽑는다.
+- 입력은 **as-of 기록**이다. 경기 이전의 통산 기록을 1년 반감기로 줄여 더하고 리그 평균 쪽으로 보정한다. ([0016](../decisions/0016-asof-record-decay-and-shrinkage.md))
+  구현: `baseball.features.create_asof_records`. 표 `batter_asof`, `pitcher_asof`(선수-경기마다 한 행, `weight` 는 줄여 더한 타석 수).
 - 저장: `embedding(person_id, kind, as_of_date, version, vec)`.
 - 입력 항목: 타석 결과 비율 8개, 구수 지표 3개, 구수 기록 유무 1개. ([0014](../decisions/0014-player2vec-inputs.md))
   계산은 `baseball.features` 의 `create_player_game_records`(경기별 횟수)와 `record_features`(횟수 합 → 비율) 한 곳에 둔다.
 - 모델: 8차원 VAE. ([0015](../decisions/0015-player2vec-vae-8.md)) 학습: `python -m baseball.learn.player2vec data/warehouse data/models --last-season 2026`
-- as-of 집계의 기간과 타석이 적은 선수의 처리는 미정이다.
 
 ## PC Score
 

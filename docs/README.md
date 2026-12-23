@@ -71,6 +71,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0013 시대는 직전 시즌의 투수 운용 지표로](decisions/0013-era-as-pitcher-usage.md)
 - [0014 Player2Vec 의 입력](decisions/0014-player2vec-inputs.md)
 - [0015 Player2Vec 은 8차원 VAE](decisions/0015-player2vec-vae-8.md)
+- [0016 as-of 기록: 1년 반감기와 리그 평균 보정](decisions/0016-asof-record-decay-and-shrinkage.md)
 
 ### 스펙
 

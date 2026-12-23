@@ -1,5 +1,6 @@
 """Model inputs and labels computed from the warehouse, shared by learning and prediction."""
 
+from baseball.features.asof import create_asof_records
 from baseball.features.labels import create_pitching_change_label
 from baseball.features.player_record import (
     COUNTS,
@@ -15,6 +16,7 @@ __all__ = [
     "COUNTS",
     "FEATURES",
     "KINDS",
+    "create_asof_records",
     "create_pitcher_usage",
     "create_pitching_change_label",
     "create_player_game_records",
