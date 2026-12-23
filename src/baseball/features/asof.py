@@ -13,6 +13,7 @@ import duckdb
 import numpy as np
 import pyarrow as pa
 
+from baseball.features.bullpen import create_bullpen
 from baseball.features.player_record import COUNTS, FEATURES, KINDS, OUTCOMES, PITCH_FEATURES, create_player_game_records
 
 HALF_LIFE_DAYS = 365.0
@@ -97,13 +98,19 @@ def player_games(con: duckdb.DuckDBPyConnection, kind: str) -> dict[str, np.ndar
     """Per-game counts of every player in order of time; ``counts`` is rows x COUNTS.
 
     A batter in the lineup who never came to bat has a row of zeros: he may have been due up, and
-    a missing row would give away that a pinch hitter took his place.
+    a missing row would give away that a pinch hitter took his place. The same goes for a pitcher in the
+    bullpen who was not used.
     """
     records = f"select season, game_id, person_id, {', '.join(COUNTS)} from {kind}_game_record"
     if kind == "batter":
         records += f""" union all
             select distinct season, game_id, person_id, {', '.join('0' for _ in COUNTS)}
             from lineup anti join batter_game_record using (season, game_id, person_id) where batting_order > 0"""
+    else:
+        records += f""" union all
+            select distinct season, game_id, pitcher_id, {', '.join('0' for _ in COUNTS)}
+            from bullpen b anti join pitcher_game_record r
+              on r.season = b.season and r.game_id = b.game_id and r.person_id = b.pitcher_id"""
     data = con.execute(
         f"""select r.season, r.game_id, person_id, league, date_diff('day', date '1900-01-01', date) as day,
               {", ".join("r." + c for c in COUNTS)}
@@ -122,6 +129,7 @@ def create_asof_records(con: duckdb.DuckDBPyConnection) -> None:
     where the league has no previous season, the pitch features also where it has no pitch data.
     """
     create_player_game_records(con)
+    create_bullpen(con)
     means = league_means(con)
     unknown = np.full(len(FEATURES), np.nan)
     for kind in KINDS:

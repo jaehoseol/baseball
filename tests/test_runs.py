@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from baseball.features import END, FEATURES, MATCHUP, MAX_RUNS, PA_OUTCOMES, STATES, create_matchups
-from baseball.features import create_pitching_situation, load_innings, run_transitions
+from baseball.features import create_pitching_situation, load_alternatives, load_innings, run_transitions
 from baseball.features.innings import _TRANSITIONS
 from baseball.retro import EventFile
 from baseball.warehouse.extract import extract
@@ -86,6 +86,17 @@ def test_moments_know_the_runs_to_come_but_not_the_pinch_hitter(con):
     assert data["hands"][over, 0].tolist() == [0, 1] and data["hands"][over, 1].tolist() == [1, 0]
     assert data["matchup"][over, MATCHUP.index("inning")] == 2
     assert data["matchup"][over, MATCHUP.index("pitcher_left")] == 1
+
+
+def test_alternatives_are_the_bullpen_without_those_who_already_pitched(con):
+    con.execute("insert into bullpen select 2001, game_id, 0, unnest(['fresh', 'hp']) from game where season = 2001")
+    con.execute("insert into pitcher_asof select * replace ('fresh' as person_id) from pitcher_asof where person_id = 'hp'")
+    con.execute("insert into person values ('fresh', 'R', 'L')")
+    data = load_innings(con, 2001, 2001)
+    others = load_alternatives(con, data)
+    assert set(others["pitcher_id"]) == {"fresh"}
+    assert others["moment"].tolist() == np.flatnonzero(data["batting_team"] == 0).tolist()
+    assert others["pitcher"].shape == (len(others["moment"]), len(FEATURES)) and (others["pitcher_left"] == 1).all()
 
 
 def test_chain_adds_up_the_plate_appearances():

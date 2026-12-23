@@ -102,7 +102,7 @@ def load_innings(
     keys. ``percent`` takes a sample of the games.
     """
     con.execute(_POINTS, {"first": first_season, "last": last_season, "percent": percent})
-    keys = ("season", "game_id", "event_seq", "pitcher_id", "batting_team", "inning_over", "state", "runs")
+    keys = ("id", "season", "game_id", "event_seq", "pitcher_id", "batting_team", "inning_over", "state", "runs")
     out = _numpy(con, f"select {', '.join(keys)} from inning_point order by id")
     rates = ", ".join(f"l_{o}::float" for o in PA_OUTCOMES)
     records = ", ".join(f"p.{f}::float" for f in FEATURES)
@@ -136,6 +136,29 @@ def load_innings(
     out["hands"], out["batters"] = batters[..., :2], batters[..., 2:]
     known = ~np.isnan(out["league"][:, 0]) & ~np.isnan(out["batters"][..., 0]).any(axis=1)
     return {name: values[known] for name, values in out.items()}
+
+
+def load_alternatives(con: duckdb.DuckDBPyConnection, innings: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Everybody who could take over at the moments of the last ``load_innings``.
+
+    ``moment`` is the row in ``innings``, ``pitcher_id`` who it is, ``pitcher`` his record (FEATURES) and
+    ``pitcher_left`` his hand. The current pitcher and whoever has already left the game are not in it.
+    """
+    records = ", ".join(f"p.{f}::float" for f in FEATURES)
+    source = """from inning_point i
+        join bullpen b on b.season = i.season and b.game_id = i.game_id and b.batting_team = i.batting_team
+        join pitcher_asof p on p.season = i.season and p.game_id = i.game_id and p.person_id = b.pitcher_id
+        left join (select season, game_id, batting_team, pitcher_id, min(event_seq) as entered from event group by all) e
+          on e.season = i.season and e.game_id = i.game_id and e.batting_team = i.batting_team and e.pitcher_id = b.pitcher_id
+        left join person on person.id = b.pitcher_id
+        where entered is null or entered > i.event_seq order by i.id, b.pitcher_id"""
+    out = _numpy(con, f"select i.id, b.pitcher_id {source}")
+    values = _matrix(con, f"select (throws = 'L')::float, {records} {source}")
+    ids = out.pop("id")
+    row = np.minimum(np.searchsorted(innings["id"], ids), len(innings["id"]) - 1)
+    known = innings["id"][row] == ids
+    out |= {"moment": row, "pitcher_left": values[:, 0], "pitcher": values[:, 1:]}
+    return {name: v[known] for name, v in out.items()}
 
 
 def _numpy(con: duckdb.DuckDBPyConnection, sql: str) -> dict[str, np.ndarray]:

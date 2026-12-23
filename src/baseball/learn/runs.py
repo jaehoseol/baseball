@@ -32,6 +32,14 @@ def run_distribution(
         return torch.cat([_chain(model, steps, *(a[i : i + part] for a in x)) for i in range(0, len(x[0]), part)]).numpy()
 
 
+def replace_pitcher(innings: dict[str, np.ndarray], moment: np.ndarray, pitcher, pitcher_left) -> dict[str, np.ndarray]:
+    """The moments with a fresh pitcher in place of the current one: the input of ``run_distribution`` for him."""
+    out = {k: innings[k][moment] for k in ("batters", "hands", "league", "matchup", "state")}
+    out["matchup"][:, MATCHUP.index("pitcher_left")] = pitcher_left
+    out["matchup"][:, [MATCHUP.index("batters_faced"), MATCHUP.index("runs_allowed")]] = 0
+    return out | {"pitcher": pitcher}
+
+
 def _chain(model: Matchup, steps, pitcher, batters, hands, league, matchup, state) -> torch.Tensor:
     n = len(state)
     rows = torch.arange(n)

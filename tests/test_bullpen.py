@@ -1,0 +1,48 @@
+"""ADR 0023: who could relieve in a game."""
+
+import datetime as dt
+
+import duckdb
+import pytest
+
+from baseball.features import create_bullpen
+
+
+@pytest.fixture
+def con():
+    con = duckdb.connect()
+    con.execute("create table game (season int, game_id text, date date, number int, home text, visitor text)")
+    con.execute("create table event (season int, game_id text, batting_team int, pitcher_id text, event_seq int)")
+    return con
+
+
+def play(con, gid, date, *pitchers, number=0, home="BOS", visitor="NYA"):
+    """The pitchers of BOS in order of appearance; it is in the field while the visitor (or the home team) bats."""
+    con.execute("insert into game values (?, ?, ?, ?, ?, ?)", [date.year, gid, date, number, home, visitor])
+    side = 0 if home == "BOS" else 1
+    for i, p in enumerate(pitchers):
+        con.execute("insert into event values (?, ?, ?, ?, ?)", [date.year, gid, side, p, i])
+
+
+def bullpen(con, gid):
+    create_bullpen(con)
+    return {r[0] for r in con.execute("select pitcher_id from bullpen where game_id = ?", [gid]).fetchall()}
+
+
+def test_relievers_of_the_last_ten_days_but_no_starters_and_nobody_from_the_future(con):
+    play(con, "OLD", dt.date(2001, 6, 1), "ace", "long-ago")
+    play(con, "A", dt.date(2001, 6, 10), "ace", "closer", home="NYA", visitor="BOS")
+    play(con, "B", dt.date(2001, 6, 20), "two", "setup", number=1)
+    play(con, "C", dt.date(2001, 6, 20), "three", "later", number=2)
+    assert bullpen(con, "C") == {"closer", "setup"}  # not later, who had not relieved before
+    assert bullpen(con, "B") == {"closer"}
+
+
+def test_the_end_of_the_last_season_counts_only_in_the_first_days(con):
+    play(con, "LAST", dt.date(2000, 9, 30), "ace", "veteran")
+    play(con, "OPEN", dt.date(2001, 4, 1), "ace", "rookie")
+    play(con, "DAY4", dt.date(2001, 4, 5), "ace")
+    play(con, "DAY5", dt.date(2001, 4, 6), "ace")
+    assert bullpen(con, "OPEN") == {"veteran"}
+    assert bullpen(con, "DAY4") == {"veteran", "rookie"}
+    assert bullpen(con, "DAY5") == {"rookie"}

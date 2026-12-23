@@ -13,19 +13,19 @@ from baseball.features.asof import PRIOR_PA
 @pytest.fixture
 def con():
     con = duckdb.connect()
-    con.execute("create table game (season int, game_id text, league text, date date, number int)")
+    con.execute("create table game (season int, game_id text, league text, date date, number int, home text, visitor text)")
     con.execute("create table lineup (season int, game_id text, person_id text, batting_order int)")
     con.execute(
-        "create table event (season int, game_id text, batter_id text, pitcher_id text, "
+        "create table event (season int, game_id text, event_seq int default 0, batting_team int default 0, batter_id text, pitcher_id text, "
         "result text, pitches text, is_pa bool)"
     )
     return con
 
 
 def add(con, gid, date, batter, results, number=0, pitches="X"):
-    con.execute("insert into game values (?, ?, 'AL', ?, ?)", [date.year, gid, date, number])
+    con.execute("insert into game values (?, ?, 'AL', ?, ?, 'H', 'V')", [date.year, gid, date, number])
     for result in results:
-        con.execute("insert into event values (?, ?, ?, 'p', ?, ?, true)", [date.year, gid, batter, result, pitches])
+        con.execute("insert into event (season, game_id, batter_id, pitcher_id, result, pitches, is_pa) values (?, ?, ?, 'p', ?, ?, true)", [date.year, gid, batter, result, pitches])
 
 
 def asof(con, gid, columns="weight, hr, k"):
