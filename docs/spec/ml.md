@@ -1,7 +1,7 @@
 # ML: Player2Vec, PC Score, model package
 
 - 상태: **Draft**
-- 근거: [0006](../decisions/0006-mlb-first-implementation-order.md), [0007](../decisions/0007-pytorch.md), [0008](../decisions/0008-player2vec-as-of.md), [0012](../decisions/0012-pitching-change-label.md)~[0018](../decisions/0018-evaluation-split.md)
+- 근거: [0006](../decisions/0006-mlb-first-implementation-order.md), [0007](../decisions/0007-pytorch.md), [0008](../decisions/0008-player2vec-as-of.md), [0012](../decisions/0012-pitching-change-label.md)~[0019](../decisions/0019-pc-score-is-the-benefit-of-a-change.md)
 
 구현 위치: 피처·집계는 `baseball.features`, 학습은 `baseball.learn`, 예측은 `baseball.predict`.
 
@@ -19,7 +19,13 @@
 
 ## PC Score
 
-- 투수 교체 확률. 라벨은 "같은 팀의 다음 수비 타석을 다른 투수가 끝내는가"다. ([0012](../decisions/0012-pitching-change-label.md))
+지금 투수를 바꾸면 그대로 둘 때보다 얼마나 유리한가. 계산 방법은 미정이다. ([0019](../decisions/0019-pc-score-is-the-benefit-of-a-change.md))
+
+## 감독 기준점
+
+과거 감독들이라면 지금 바꿨을 확률. PC Score 와 비교하는 기준이다.
+
+- 라벨은 "같은 팀의 다음 수비 타석을 다른 투수가 끝내는가"다. ([0012](../decisions/0012-pitching-change-label.md))
 - 구현: `baseball.features.create_pitching_change_label`. 뷰 `pitching_change_label(season, game_id, event_seq, pitcher_id, replaced)`.
 - MLB 1907~2026: 타석 15,833,310개 중 라벨 15,418,958개, "예" 777,857개(5.0%).
   "예"의 비율은 1910년대 1.6%, 1980년대 4.6%, 2020년대 9.0%로 시대에 따라 크게 다르다.

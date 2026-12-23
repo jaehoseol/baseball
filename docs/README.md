@@ -74,6 +74,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0016 as-of 기록: 1년 반감기와 리그 평균 보정](decisions/0016-asof-record-decay-and-shrinkage.md)
 - [0017 as-of 의 기준은 날짜가 아니라 경기](decisions/0017-asof-is-per-game.md)
 - [0018 평가는 2015년까지 학습, 2016년 이후 시험](decisions/0018-evaluation-split.md)
+- [0019 PC Score 는 "바꾸면 얼마나 유리한가"](decisions/0019-pc-score-is-the-benefit-of-a-change.md)
 
 ### 스펙
 

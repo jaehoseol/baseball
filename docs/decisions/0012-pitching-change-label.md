@@ -1,6 +1,6 @@
 # 0012 투수 교체 라벨의 정의
 
-- 상태: Accepted
+- 상태: Accepted. 단, 여기서 말하는 PC Score 는 [0019](0019-pc-score-is-the-benefit-of-a-change.md) 이후 "감독 기준점"이라고 부른다
 - 날짜: 2026-12-22
 
 ## 맥락

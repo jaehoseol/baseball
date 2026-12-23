@@ -1,6 +1,6 @@
 # 0013 전 시즌을 학습하고, 시대는 직전 시즌의 투수 운용 지표로 알려 준다
 
-- 상태: Accepted
+- 상태: Accepted. 단, 여기서 말하는 PC Score 는 [0019](0019-pc-score-is-the-benefit-of-a-change.md) 이후 "감독 기준점"이라고 부른다
 - 날짜: 2026-12-22
 
 ## 맥락
