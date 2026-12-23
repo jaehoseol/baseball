@@ -1,12 +1,14 @@
 """The Parquet tables must hold what the event files say, and be reproducible."""
 
 import datetime as dt
+import json
 import shutil
 from pathlib import Path
 
 import pytest
 
 from baseball.retro.gamelog import read_gamelog
+from baseball.sources.retrosheet.fetch import LEAGUES
 from baseball.warehouse import build, build_id, build_masters, connect
 
 FIXTURES = Path(__file__).parent / "fixtures" / "retrosheet"
@@ -19,6 +21,7 @@ def events(tmp_path_factory):
     for path in FIXTURES.glob("*.EV?"):
         (root / path.name[3:7]).mkdir(exist_ok=True)
         shutil.copy(path, root / path.name[3:7])
+    (root / "leagues.json").write_text(json.dumps(LEAGUES))
     return root
 
 
@@ -113,6 +116,14 @@ def test_rebuilding_from_scratch_gives_identical_files(events, warehouse, tmp_pa
     files = sorted(p.relative_to(tmp_path) for p in tmp_path.rglob("*.parquet"))
     assert files
     assert all((tmp_path / f).read_bytes() == (warehouse / f).read_bytes() for f in files)
+
+
+def test_a_league_the_source_does_not_name_is_an_error(events, tmp_path):
+    source = tmp_path / "events"
+    shutil.copytree(events, source)
+    (source / "leagues.json").write_text('{".EVN": "NL"}')
+    with pytest.raises(ValueError, match="EVA"):
+        build(source, tmp_path / "wh", jobs=1)
 
 
 def test_missing_season_is_an_error(events, tmp_path):

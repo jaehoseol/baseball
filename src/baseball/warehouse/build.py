@@ -1,6 +1,7 @@
 """Builds the Parquet tables from event files, one season at a time.
 
 Input:  <events>/<year>/*.EV?  (canonical, never modified)
+        <events>/leagues.json  written by the source: event file extension -> league name
 Output: <root>/<table>/season=<year>/data.parquet and <root>/_meta/<year>.json
 
 A season is skipped when its input files, the code that produces the rows and
@@ -43,8 +44,16 @@ def _code_hash() -> str:
     return h.hexdigest()
 
 
-def _fingerprint(paths: list[Path]) -> dict:
+def _leagues(season_dir: Path) -> dict[str, str]:
+    path = season_dir.parent / "leagues.json"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing: the source of the event files has to name their leagues")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _fingerprint(paths: list[Path], leagues: dict[str, str]) -> dict:
     return {
+        "leagues": leagues,
         "schema_version": SCHEMA_VERSION,
         "code": _code_hash(),
         "inputs": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
@@ -65,7 +74,10 @@ def build_season(season_dir: Path, root: Path) -> dict:
     if not paths:
         raise FileNotFoundError(f"no event files in {season_dir}")
     meta_path = root / "_meta" / f"{season}.json"
-    fingerprint = _fingerprint(paths)
+    leagues = _leagues(season_dir)
+    if unknown := {p.suffix.upper() for p in paths} - set(leagues):
+        raise ValueError(f"leagues.json does not name the league of {sorted(unknown)} in {season_dir}")
+    fingerprint = _fingerprint(paths, leagues)
     if meta_path.exists():
         old = json.loads(meta_path.read_text())
         if old["fingerprint"] == fingerprint:
@@ -75,7 +87,7 @@ def build_season(season_dir: Path, root: Path) -> dict:
     rows: dict[str, list[tuple]] = {name: [] for name in SEASON_TABLES}
     for path in paths:
         for game in EventFile.read(path).games:
-            for name, new in extract(game, path.name).items():
+            for name, new in extract(game, path.name, leagues[path.suffix.upper()]).items():
                 rows[name].extend(new)
     for name, schema in SEASON_TABLES.items():
         columns = list(zip(*rows[name])) or [[] for _ in schema]

@@ -9,11 +9,9 @@
 | 3 | KBO 중계에서 얻기 어려운 정보(수비 연쇄, 타구 위치 등)를 `99`·야수 생략으로 낮출 때 각 이벤트별 최소 형태(공식 문서로 규칙은 확인, 이벤트별 목록은 미작성) | `baseball.sources.kbo.parse` 설계 시 | [event-file](spec/event-file.md) |
 | 4 | Chadwick(`cwevent`)은 이 환경에서 설치할 수 없다. 상태 엔진 판정기는 Retrosheet Game Log 로 대신했다. KBO 에는 Game Log 가 없으므로 판정기를 무엇으로 할지(수기 검증 표본 + 엔진 `anomalies`) | KBO 파서 검증 설계 시 | [kbo-adapter](spec/kbo-adapter.md), [state-engine](spec/state-engine.md) |
 | 5 | KBO 구단의 3자 코드 목록. KBO 선수 코드가 전부 5자리인지(확인한 77개는 모두 5자리) | KBO 어댑터 착수 시 | [ids](spec/ids.md) |
-| 7 | Player2Vec 집계 지표, 최근 N경기 N, 잠재 차원 | `baseball.features`·`learn` 착수 시 | [ml](spec/ml.md) |
 | 8 | 학습된 모델 파일의 보관 위치(git 또는 Google Drive). Player2Vec 은 모델당 32KB 다. PC Score 의 크기를 보고 정한다 | PC Score 학습 시 | [0010](decisions/0010-no-server-db-kbo-raw-on-google-drive.md) |
-| 9 | `biofile0.csv` 의 키·몸무게는 현재 기준 한 값이다. as-of 방식에서 Player2Vec 입력으로 써도 되는가(시점 누수) | `baseball.features` 착수 시 | [0008](decisions/0008-player2vec-as-of.md) |
 | 12 | 일괄 zip(`allevr` 등)과 10년 묶음 zip 의 내용, 시즌 zip 과의 중복 여부 | `baseball.sources.retrosheet` 착수 시 | [sources-retrosheet](spec/sources-retrosheet.md) |
 | 13 | 공식 설명의 "최대 16종" 레코드 중 나머지 3종이 무엇인가. 정규시즌 이벤트 파일 10개 시즌에는 13종뿐이었다(박스스코어 이벤트 파일, 포스트시즌, 올스타 파일은 확인 전) | `baseball.retro` reader 설계 시 | [event-file](spec/event-file.md) |
-
 | 15 | `DET190708150`, `BRO194707200` 은 총 아웃이 Game Log 와 1 다르다. `BRO194707200` 은 원정팀 AB 도 1 다르다(31 대 30). 이벤트 쪽이 정합해 보이지만 Game Log 오류인지 확인하지 못했다 | 필요해질 때 | [state-engine](spec/state-engine.md) |
 | 16 | 흑인 리그 파일(`.EVR`, 2,408경기)에는 Game Log 가 없어 점수·집계를 대조하지 못했다 | 필요해질 때 | [state-engine](spec/state-engine.md) |
+| 17 | MLB 와 KBO 를 한 웨어하우스에 담을지, 따로 둘지. 지금 빌드는 이벤트 디렉터리 하나만 읽고 시즌마다 한 파일을 쓰므로 같은 시즌의 두 소스를 함께 담지 못한다. 함께 담으면 KBO 구단 코드가 Retrosheet 팀 코드와 겹치지 않아야 한다 | KBO 어댑터 착수 시 | [schema](spec/schema.md), [ids](spec/ids.md) |

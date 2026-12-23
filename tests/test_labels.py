@@ -58,7 +58,7 @@ def changes():
         lines += [f'start,{prefix}{i},"{prefix}{i}",{team},{i},{i + 1}' for i in range(1, 10)]
         lines.append(f'start,{prefix}p,"{prefix}p",{team},0,1')
     data = GAME.format(starters="\n".join(lines)).replace("\n", "\r\n").encode()
-    return extract(EventFile.parse(data).games[0], "2000BOS.EVA")["pitching_change"]
+    return extract(EventFile.parse(data).games[0], "2000BOS.EVA", "AL")["pitching_change"]
 
 
 def test_pitching_change_records_the_count_when_known(changes):

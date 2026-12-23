@@ -8,7 +8,7 @@ Pitcher2Vec / Batter2Vec 과 PC Score(투수 교체 확률)를 학습·예측하
 ## 개발
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+python -m venv .venv && .venv/bin/pip install -e ".[dev,learn]"
 .venv/bin/python -m pytest
 ```
 

@@ -2,18 +2,23 @@
 
 <data>/raw/retrosheet/     the zip files as published
 <data>/events/retrosheet/<year>/   event files, rosters, team list
+<data>/events/retrosheet/leagues.json   which league each event file extension stands for
 <data>/gamelogs/gl<year>.txt
 <data>/bio/                people, teams, parks
 """
 
 from __future__ import annotations
 
+import json
 import urllib.request
 import zipfile
 from collections.abc import Iterable
 from pathlib import Path
 
 BASE = "https://www.retrosheet.org"
+
+# American, National, Federal, Negro leagues
+LEAGUES = {".EVA": "AL", ".EVN": "NL", ".EVF": "FL", ".EVR": "NGL"}
 
 
 def _download(url: str, dest: Path, refresh: bool) -> Path:
@@ -39,7 +44,10 @@ def fetch(data: Path, years: Iterable[int], refresh: bool = False) -> None:
     """Fetch the given seasons and the master files; existing downloads are reused."""
     raw = data / "raw" / "retrosheet"
     _extract(_download(f"{BASE}/downloads/biodata.zip", raw / "biodata.zip", refresh), data / "bio")
+    root = data / "events" / "retrosheet"
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "leagues.json").write_text(json.dumps(LEAGUES, indent=1) + "\n", encoding="utf-8")
     for y in years:
         events = _download(f"{BASE}/events/{y}eve.zip", raw / f"{y}eve.zip", refresh)
-        _extract(events, data / "events" / "retrosheet" / str(y))
+        _extract(events, root / str(y))
         _extract(_download(f"{BASE}/gamelogs/gl{y}.zip", raw / f"gl{y}.zip", refresh), data / "gamelogs")

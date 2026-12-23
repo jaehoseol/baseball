@@ -1,6 +1,6 @@
 # 0002 데이터 범위: KBO 와 MLB
 
-- 상태: Accepted
+- 상태: Accepted. 단, `person_source_id` 를 처음부터 둔다는 부분은 [0011](0011-person-id-by-league-prefix.md) 이 대체한다
 - 날짜: 2026-12-12
 
 ## 맥락

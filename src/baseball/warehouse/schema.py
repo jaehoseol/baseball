@@ -15,7 +15,7 @@ SEASON_TABLES: dict[str, pa.Schema] = {
     "game": pa.schema(
         [
             ("game_id", pa.string()),
-            ("league", pa.string()),  # AL NL FL (Federal) NGL (Negro leagues)
+            ("league", pa.string()),  # as named by the source, see leagues.json
             ("date", pa.date32()),
             ("number", pa.int8()),  # 0 single game, 1/2 double-header
             ("visitor", pa.string()),

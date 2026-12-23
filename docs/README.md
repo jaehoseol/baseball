@@ -38,7 +38,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 
 - 화살표 반대편(아래 층)만 import 한다. 형제 패키지의 내부는 import 하지 않는다.
 - 패키지 사이의 계약은 **파일 포맷과 테이블 스키마** 뿐이다. 프로세스 내 전역 객체 공유는 하지 않는다.
-- `baseball.sources` 밖에는 `kbo` 라는 이름이 나오지 않는다.
+- `baseball.sources` 밖에는 `kbo` 라는 이름이 나오지 않는다. 리그 이름도 소스가 이벤트 파일 옆의 `leagues.json` 으로 알려 준다.
 - `core`, `common`, `utils` 같은 잡동사니 패키지를 만들지 않는다.
 - 규칙은 `tests/test_architecture.py` 가 강제한다. 새 패키지는 그 파일에 규칙을 선언해야 테스트가 통과한다.
   (import-linter 는 아직 없는 모듈이 계약에 있으면 오류를 내서, 패키지를 하나씩 쌓는 지금 방식에 맞지 않아 쓰지 않는다.)
@@ -48,7 +48,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 | 위치 | 성격 | 변경 방식 |
 |---|---|---|
 | `docs/README.md` | 구조 문서 (이 문서) | 새 문서가 생길 때 한 줄 추가 |
-| `docs/decisions/` | 결정 기록(ADR). 한 결정에 한 파일 | **수정하지 않는다.** 바뀌면 새 ADR 을 추가하고 이전 것을 `Superseded` 로 표시 |
+| `docs/decisions/` | 결정 기록(ADR). 한 결정에 한 파일 | **수정하지 않는다.** 바뀌면 새 ADR 을 추가하고 이전 것을 `Superseded` 로 표시. 일부만 바뀌면 이전 것의 상태 줄에 어느 부분을 무엇이 대체하는지 적는다 |
 | `docs/spec/` | 스펙. 구현하면서 계속 바뀜 | 자유롭게 수정. 상태(`Draft`/`Stable`)를 문서 상단에 표시 |
 | `docs/open-questions.md` | 아직 정하지 않은 것 | 결정되면 ADR/스펙으로 옮기고 여기서 지운다 |
 
@@ -72,6 +72,8 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0014 Player2Vec 의 입력](decisions/0014-player2vec-inputs.md)
 - [0015 Player2Vec 은 8차원 VAE](decisions/0015-player2vec-vae-8.md)
 - [0016 as-of 기록: 1년 반감기와 리그 평균 보정](decisions/0016-asof-record-decay-and-shrinkage.md)
+- [0017 as-of 의 기준은 날짜가 아니라 경기](decisions/0017-asof-is-per-game.md)
+- [0018 평가는 2015년까지 학습, 2016년 이후 시험](decisions/0018-evaluation-split.md)
 
 ### 스펙
 

@@ -1,6 +1,6 @@
 # 0008 Player2Vec 은 as-of 방식
 
-- 상태: Accepted
+- 상태: Accepted. 단, "날짜 이전"이라는 기준과 저장 키는 [0017](0017-asof-is-per-game.md), 집계 방식은 [0016](0016-asof-record-decay-and-shrinkage.md) 이 대체한다
 - 날짜: 2026-12-12
 
 ## 맥락

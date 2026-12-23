@@ -1,21 +1,21 @@
 # ML: Player2Vec, PC Score, model package
 
 - 상태: **Draft**
-- 근거: [0006](../decisions/0006-mlb-first-implementation-order.md), [0007](../decisions/0007-pytorch.md), [0008](../decisions/0008-player2vec-as-of.md)
+- 근거: [0006](../decisions/0006-mlb-first-implementation-order.md), [0007](../decisions/0007-pytorch.md), [0008](../decisions/0008-player2vec-as-of.md), [0012](../decisions/0012-pitching-change-label.md)~[0018](../decisions/0018-evaluation-split.md)
 
 구현 위치: 피처·집계는 `baseball.features`, 학습은 `baseball.learn`, 예측은 `baseball.predict`.
 
-프레임워크는 PyTorch. 입력은 `event` 테이블뿐이며 데이터 소스(KBO/MLB)를 알 필요가 없다.
+프레임워크는 PyTorch. 입력은 웨어하우스의 테이블뿐이며 데이터 소스(KBO/MLB)를 알 필요가 없다.
 
 ## Pitcher2Vec / Batter2Vec
 
 - 투수와 타자를 별도 모델로 분리한다. 개념은 기존과 같다: 선수 기록 집계 → VAE 잠재 벡터.
 - 입력은 **as-of 기록**이다. 경기 이전의 통산 기록을 1년 반감기로 줄여 더하고 리그 평균 쪽으로 보정한다. ([0016](../decisions/0016-asof-record-decay-and-shrinkage.md))
   구현: `baseball.features.create_asof_records`. 표 `batter_asof`, `pitcher_asof`(선수-경기마다 한 행, `weight` 는 줄여 더한 타석 수).
-- 저장: `embedding(person_id, kind, as_of_date, version, vec)`.
+- 벡터를 저장할 때의 키는 `(kind, season, game_id, person_id, 모델 버전)` 이다. ([0017](../decisions/0017-asof-is-per-game.md))
 - 입력 항목: 타석 결과 비율 8개, 구수 지표 3개, 구수 기록 유무 1개. ([0014](../decisions/0014-player2vec-inputs.md))
   계산은 `baseball.features` 의 `create_player_game_records`(경기별 횟수)와 `record_features`(횟수 합 → 비율) 한 곳에 둔다.
-- 모델: 8차원 VAE. ([0015](../decisions/0015-player2vec-vae-8.md)) 학습: `python -m baseball.learn.player2vec data/warehouse data/models --last-season 2026`
+- 모델: 8차원 VAE. ([0015](../decisions/0015-player2vec-vae-8.md)) 학습: `python -m baseball.learn.player2vec data/warehouse data/models --last-season 2015`(평가용)
 
 ## PC Score
 
@@ -40,8 +40,7 @@
 
 ## 평가
 
-- 시즌 단위 시간순 분할.
-- 임베딩도 학습 구간 이전 데이터로만 만든다.
+- 2015년까지 학습하고 2016년 이후로 시험한다. Player2Vec 과 보정 크기에도 같은 경계를 적용한다. ([0018](../decisions/0018-evaluation-split.md))
 
 ## WP / RE / LI
 
