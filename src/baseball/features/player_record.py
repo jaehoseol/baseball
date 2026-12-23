@@ -19,10 +19,10 @@ PITCH_VARIANCE = 3.6  # of the pitch number that ends a plate appearance; 3.2 to
 
 _HIT = "result in ('S', 'D', 'DGR', 'T', 'HR')"
 # the codes for pitches; the others in the sequence mark pickoffs, substitutions and the like
-_PITCHES = "nullif(length(regexp_replace(coalesce(pitches, ''), '[^ABCFHIKLMOPQRSTUVXY]', '', 'g')), 0)"
+PITCHES = "nullif(length(regexp_replace(coalesce(pitches, ''), '[^ABCFHIKLMOPQRSTUVXY]', '', 'g')), 0)"
 _SQL = f"""
 create or replace temp view {{kind}}_game_record as
-with pa as (select season, game_id, {{kind}}_id as person_id, result, {_PITCHES} as n from event where is_pa)
+with pa as (select season, game_id, {{kind}}_id as person_id, result, {PITCHES} as n from event where is_pa)
 select season, game_id, person_id,
   count(*) as pa,
   count(*) filter (result = 'K') as k,

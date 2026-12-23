@@ -10,15 +10,18 @@ from baseball.features.player_record import (
     record_features,
     record_noise,
 )
+from baseball.features.situation import SITUATION, create_pitching_situation
 from baseball.features.usage import create_pitcher_usage
 
 __all__ = [
     "COUNTS",
     "FEATURES",
     "KINDS",
+    "SITUATION",
     "create_asof_records",
     "create_pitcher_usage",
     "create_pitching_change_label",
+    "create_pitching_situation",
     "create_player_game_records",
     "record_features",
     "record_noise",

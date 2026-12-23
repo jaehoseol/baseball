@@ -94,11 +94,20 @@ def league_means(con: duckdb.DuckDBPyConnection) -> dict[tuple[int, str], np.nda
 
 
 def player_games(con: duckdb.DuckDBPyConnection, kind: str) -> dict[str, np.ndarray]:
-    """Per-game counts of every player in order of time; ``counts`` is rows x COUNTS."""
+    """Per-game counts of every player in order of time; ``counts`` is rows x COUNTS.
+
+    A batter in the lineup who never came to bat has a row of zeros: he may have been due up, and
+    a missing row would give away that a pinch hitter took his place.
+    """
+    records = f"select season, game_id, person_id, {', '.join(COUNTS)} from {kind}_game_record"
+    if kind == "batter":
+        records += f""" union all
+            select distinct season, game_id, person_id, {', '.join('0' for _ in COUNTS)}
+            from lineup anti join batter_game_record using (season, game_id, person_id) where batting_order > 0"""
     data = con.execute(
         f"""select r.season, r.game_id, person_id, league, date_diff('day', date '1900-01-01', date) as day,
               {", ".join("r." + c for c in COUNTS)}
-            from {kind}_game_record r join game g using (season, game_id)
+            from ({records}) r join game g using (season, game_id)
             order by person_id, date, number, r.game_id"""
     ).fetchnumpy()
     data["counts"] = np.column_stack([data.pop(c) for c in COUNTS]).astype(float)

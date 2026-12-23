@@ -14,6 +14,7 @@ from baseball.features.asof import PRIOR_PA
 def con():
     con = duckdb.connect()
     con.execute("create table game (season int, game_id text, league text, date date, number int)")
+    con.execute("create table lineup (season int, game_id text, person_id text, batting_order int)")
     con.execute(
         "create table event (season int, game_id text, batter_id text, pitcher_id text, "
         "result text, pitches text, is_pa bool)"
@@ -75,3 +76,13 @@ def test_rates_still_add_up_to_one(con):
     create_asof_records(con)
     rates = asof(con, "B", "k, bb, hbp, single, double, triple, hr, other")
     assert np.sum(rates) == pytest.approx(1)
+
+
+def test_a_batter_who_never_came_to_bat_has_a_record_too(con):
+    add(con, "PRE", dt.date(2000, 5, 1), "other", ["OUT"])
+    add(con, "A", dt.date(2001, 5, 1), "b", ["HR"])
+    add(con, "B", dt.date(2001, 5, 1), "other", ["OUT"], number=2)
+    con.execute("insert into lineup values (2001, 'B', 'b', 7), (2001, 'B', 'other', 1), (2001, 'B', 'p', 0)")
+    create_asof_records(con)
+    rows = con.execute("select person_id, weight from batter_asof where game_id = 'B' order by 1").fetchall()
+    assert [r[0] for r in rows] == ["b", "other"] and rows[0][1] == 1
