@@ -1,4 +1,4 @@
-"""PC Score: how much a pitching change raises the chance to win (ADR 0019, 0020, 0024, 0026)."""
+"""PC Score: how much a pitching change raises the chance to win (ADR 0019, 0020, 0026, 0027)."""
 
 from __future__ import annotations
 
@@ -63,8 +63,8 @@ def pc_score(
     more runs are allowed after it because he is used now and the current pitcher is gone; ``each_cost``, the chance
     to win lost by that; ``each_net`` = each_win - each_cost - win.
     One value per moment: ``runs`` and ``win`` of the current pitcher; ``other_runs`` and ``other_win`` averaged over
-    the alternatives; ``pc_score``, the average each_net (nan without an alternative); ``best_net``, the highest;
-    ``later_runs`` if nobody changes; ``wins``, the chance to win after 0, 1, ... runs allowed.
+    the alternatives; ``pc_score``, the highest each_net (nan without an alternative), and
+    ``average_net``, their average; ``later_runs`` if nobody changes; ``wins``, the chance to win after 0, 1, ... runs allowed.
     """
     values = np.arange(TOP + 1)
     m = {name: innings["matchup"][:, MATCHUP.index(name)] for name in ("inning", "lead", "bats_at_home", "outs")}
@@ -100,8 +100,8 @@ def pc_score(
     out["each_later"] = extra
     out["each_cost"] = extra * run_value[moment]
     out["each_net"] = out["each_win"] - out["each_cost"] - out["win"][moment]
-    out["pc_score"] = np.bincount(moment, out["each_net"], minlength=len(now)) / count
+    out["average_net"] = np.bincount(moment, out["each_net"], minlength=len(now)) / count
     best = np.full(len(now), -np.inf)
     np.maximum.at(best, moment, out["each_net"])
-    out["best_net"] = np.where(np.isfinite(best), best, np.nan)
+    out["pc_score"] = np.where(np.isfinite(best), best, np.nan)
     return out | {"wins": wins}

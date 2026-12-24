@@ -27,14 +27,15 @@
 2. 실점 예측: 구현됨. ([0022](../decisions/0022-runs-then-win-probability.md)) `baseball.features.load_innings`·`run_transitions`,
    `baseball.learn.runs.run_distribution`. 0점부터 10점 이상까지의 확률을 준다.
 3. 두 투수의 비교: 대안 투수의 목록(`create_bullpen`, `load_alternatives`)과 각자의 예상 실점(`replace_pitcher`)까지 구현됨.
-   ([0023](../decisions/0023-available-relievers.md)) 대안들의 평균과 비교한다. ([0024](../decisions/0024-compare-with-the-average-alternative.md))
+   ([0023](../decisions/0023-available-relievers.md)) 비용(5번)을 뺀 가장 좋은 대안과 비교한다. ([0027](../decisions/0027-compare-with-the-best-alternative.md))
 4. 승리 확률로 변환: 구현됨. ([0025](../decisions/0025-win-probability-table.md)) `baseball.features.win_tables`.
 5. 불펜을 일찍 쓰는 비용: 구현됨. ([0026](../decisions/0026-cost-of-using-the-bullpen.md))
    1~5를 이은 것이 `baseball.learn.pc_score.pc_score` 다.
 
 ### 실제 결과로 검증 (2026-12-24)
 
-아래 숫자는 불펜 비용을 넣기 전의 PC Score 로 잰 것이다. 이번 이닝의 결과만 본다.
+아래 숫자는 불펜 비용을 넣기 전, 대안의 평균과 비교한 PC Score 로 잰 것이다. 이번 이닝의 결과만 본다.
+지금 정의로 잰 결과는 [0027](../decisions/0027-compare-with-the-best-alternative.md) 에 있다.
 
 감독이 투수를 바꾼 순간과 같은 수의 그대로 둔 순간을 모아 이닝 끝까지의 실제 실점을 봤다(`scripts/check_outcomes.py`, 경기의 40%).
 실점을 PC Score 와 같은 표로 승리 확률로 바꾸고, 같은 아웃·주자의 평균과의 차이를 잰다. 괄호는 95% 구간이다.

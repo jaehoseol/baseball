@@ -3,8 +3,8 @@
     python scripts/show_game.py WAREHOUSE MODELS GAME_ID
 
 Each row is the moment after a plate appearance: what has just happened, what the current pitcher and the average
-alternative would allow until the end of the inning, PC Score in percentage points, and the best three
-alternatives with what each would gain. "->" marks the changes that were made.
+alternative would allow until the end of the inning, and the best three alternatives with what each would gain in
+percentage points. The first of them is PC Score. "->" marks the changes that were made.
 """
 
 import json

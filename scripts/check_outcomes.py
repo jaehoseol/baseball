@@ -14,7 +14,9 @@ from pathlib import Path
 
 import numpy as np
 
-from baseball.features import create_matchups, create_pitching_situation, load_alternatives, load_innings, run_transitions, win_tables
+from baseball.features import (
+    MATCHUP, create_matchups, create_pitching_situation, load_alternatives, load_innings, run_transitions, win_tables,
+)  # fmt: skip
 from baseball.learn.matchup import load_matchup_model
 from baseball.learn.pc_score import pc_score
 from baseball.learn.runs import TOP
@@ -63,6 +65,7 @@ def season_moments(season):
         chosen[k][others["moment"][came_in]] = r[f"each_{k}"][came_in]
     base, wins = average[use], r["wins"]
     return {
+        "inning": data["matchup"][use][:, MATCHUP.index("inning")], "lead": data["matchup"][use][:, MATCHUP.index("lead")],
         "game": data["game_id"][use].astype(str), "changed": changed[use], "pc": r["pc_score"],
         "weight": np.where(changed[use], 1, len(kept) / len(some)),
         "runs": runs[use] - base @ values, "win": wins[np.arange(len(use)), runs[use]] - (base * wins).sum(1),
@@ -104,3 +107,8 @@ for tenth in np.split(order, cuts):
     kept, new = (100 * d["win"][tenth][changed[tenth] == c] for c in (False, True))
     error = 1.96 * np.sqrt(kept.var() / len(kept) + new.var() / len(new))
     print(f"  {100 * np.average(pc[tenth], weights=weight[tenth]):+.2f}  {kept.mean():+.2f}  {new.mean():+.2f}  {new.mean() - kept.mean():+.2f} ±{error:.2f}")
+print("\nwithin three runs, by inning: changed by the manager %, PC Score above 0, 0.5 and 1 point %")
+for i in range(1, 10):
+    m = (d["inning"] == i) & (abs(d["lead"]) <= 3)
+    shares = [np.average(x[m], weights=weight[m]) for x in (changed, pc > 0, pc > 0.005, pc > 0.01)]
+    print(f"  {i}  " + "  ".join(f"{100 * x:5.1f}" for x in shares))

@@ -1,6 +1,6 @@
 # 0024 PC Score 는 대안 투수들의 평균과 비교한다
 
-- 상태: Accepted
+- 상태: Superseded by [0027](0027-compare-with-the-best-alternative.md)
 - 날짜: 2026-12-23
 
 ## 맥락
