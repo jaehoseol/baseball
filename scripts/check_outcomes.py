@@ -60,7 +60,7 @@ def season_moments(season):
     others["moment"] = row[others["moment"]]
     r = pc_score(model, moves, tables, {k: v[use] for k, v in data.items()}, others)
     came_in = others["pitcher_id"].astype(str) == following[use][others["moment"]]
-    chosen = {k: np.full(len(use), np.nan) for k in ("runs", "win")}
+    chosen = {k: np.full(len(use), np.nan) for k in ("runs", "win", "cost")}
     for k in chosen:
         chosen[k][others["moment"][came_in]] = r[f"each_{k}"][came_in]
     base, wins = average[use], r["wins"]
@@ -70,6 +70,7 @@ def season_moments(season):
         "weight": np.where(changed[use], 1, len(kept) / len(some)),
         "runs": runs[use] - base @ values, "win": wins[np.arange(len(use)), runs[use]] - (base * wins).sum(1),
         "now_runs": r["runs"] - base @ values, "now_win": r["win"] - (base * wins).sum(1),
+        "cost": np.nan_to_num(chosen["cost"]),
         "new_runs": chosen["runs"] - base @ values, "new_win": chosen["win"] - (base * wins).sum(1),
     }  # fmt: skip
 
@@ -112,3 +113,29 @@ for i in range(1, 10):
     m = (d["inning"] == i) & (abs(d["lead"]) <= 3)
     shares = [np.average(x[m], weights=weight[m]) for x in (changed, pc > 0, pc > 0.005, pc > 0.01)]
     print(f"  {i}  " + "  ".join(f"{100 * x:5.1f}" for x in shares))
+
+# What following a threshold would be worth: within each band of PC Score the gain is what happened after changes, less
+# the predicted cost in later innings, minus what happened without. Moments are counted one by one, as if a change
+# now left the next ones as they are, so only the comparison of thresholds means something.
+thresholds = np.array([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.25, 1.5, 2, 2.5, 3])
+band = np.digitize(100 * pc, thresholds) - 1
+sums = np.zeros((4, game.max() + 1, len(thresholds)))
+on = band >= 0
+for i, (m, x) in enumerate(((~changed, 1), (~changed, d["win"]), (changed, 1), (changed, d["win"] - d["cost"]))):
+    np.add.at(sums[i], (game[m & on], band[m & on]), (weight * x)[m & on])
+moments = np.bincount(game, weight)
+
+
+def worth(times):
+    n_kept, kept, n_new, new = np.einsum("g,igt->it", times, sums)
+    gain = (new / np.maximum(n_new, 1) - kept / np.maximum(n_kept, 1)) * (n_kept + n_new)
+    return 1e4 * np.cumsum(gain[::-1])[::-1] / (times @ moments)
+
+
+total = worth(np.ones(len(moments)))
+again = np.array([worth(np.bincount(rng.integers(0, len(moments), len(moments)), minlength=len(moments)).astype(float)) for _ in range(500)])
+half = list(thresholds).index(0.5)
+print("\nthreshold, points: moments above it %, total gain per 100 moments (points), minus that of 0.5")
+for i, t in enumerate(thresholds):
+    error = 1.96 * (again[:, i] - again[:, half]).std()
+    print(f"  {t:4.2f}  {100 * weight[100 * pc > t].sum() / weight.sum():5.1f}  {total[i]:+6.1f} ±{1.96 * again[:, i].std():.1f}  {total[i] - total[half]:+.1f} ±{error:.1f}")
