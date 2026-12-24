@@ -13,7 +13,7 @@ import duckdb
 import numpy as np
 import pyarrow as pa
 
-from baseball.features.bullpen import create_bullpen
+from baseball.features.bullpen import create_bullpen, create_usual_batters
 from baseball.features.player_record import COUNTS, FEATURES, KINDS, OUTCOMES, PITCH_FEATURES, create_player_game_records
 
 HALF_LIFE_DAYS = 365.0
@@ -130,6 +130,7 @@ def create_asof_records(con: duckdb.DuckDBPyConnection) -> None:
     """
     create_player_game_records(con)
     create_bullpen(con)
+    create_usual_batters(con)
     means = league_means(con)
     unknown = np.full(len(FEATURES), np.nan)
     for kind in KINDS:

@@ -103,8 +103,8 @@ def load_innings(
     When the inning is over the moment belongs to the same team's next inning in the field. Arrays:
     ``pitcher`` (n x FEATURES), ``batters`` (n x 9 x FEATURES, in the order they are due up), ``league``,
     ``matchup`` (n x MATCHUP; hands of the pitcher, the rest as it is for the first batter), ``hands``
-    (n x 9 x left, switch), ``state``, ``runs`` (that scored in the rest of the inning, whoever pitched) and
-    keys. ``percent`` takes a sample of the games, ``game`` a single one. Home halves from the ninth on are left out unless ``walk_offs``:
+    (n x 9 x left, switch), ``state``, ``runs`` (that scored in the rest of the inning, whoever pitched),
+    ``usual_batters`` (how many the pitcher faces in a game like this) and keys. ``percent`` takes a sample of the games, ``game`` a single one. Home halves from the ninth on are left out unless ``walk_offs``:
     their ``runs`` are cut short by the winning run, so they cannot be compared with a prediction.
     """
     con.execute(_POINTS, {"first": first_season, "last": last_season, "percent": percent, "walk_offs": walk_offs, "game": game})
@@ -121,6 +121,12 @@ def load_innings(
     joined = """from inning_point i join game g using (season, game_id) left join league_rate using (season, league)
         left join pitcher_asof p on p.season = i.season and p.game_id = i.game_id and p.person_id = i.pitcher_id
         left join person on person.id = i.pitcher_id order by i.id"""
+    out["usual_batters"] = _matrix(
+        con,
+        """select u.batters::float from inning_point i left join usual_batters u
+           on u.season = i.season and u.game_id = i.game_id and u.batting_team = i.batting_team and u.pitcher_id = i.pitcher_id
+           order by i.id""",
+    )[:, 0]
     out["league"] = _matrix(con, f"select {rates} {joined}")
     out["pitcher"] = _matrix(con, f"select {records} {joined}")
     out["matchup"] = _matrix(con, f"select {columns.replace('(state', '(i.state')} {joined}")
@@ -147,8 +153,8 @@ def load_innings(
 def load_alternatives(con: duckdb.DuckDBPyConnection, innings: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     """Everybody who could take over at the moments of the last ``load_innings``.
 
-    ``moment`` is the row in ``innings``, ``pitcher_id`` who it is, ``pitcher`` his record (FEATURES) and
-    ``pitcher_left`` his hand. The current pitcher and whoever has already left the game are not in it.
+    ``moment`` is the row in ``innings``, ``pitcher_id`` who it is, ``pitcher`` his record (FEATURES),
+    ``pitcher_left`` his hand and ``usual_batters`` how many he faces when he relieves. The current pitcher and whoever has already left the game are not in it.
     """
     records = ", ".join(f"p.{f}::float" for f in FEATURES)
     source = """from inning_point i
@@ -159,11 +165,11 @@ def load_alternatives(con: duckdb.DuckDBPyConnection, innings: dict[str, np.ndar
         left join person on person.id = b.pitcher_id
         where entered is null or entered > i.event_seq order by i.id, b.pitcher_id"""
     out = _numpy(con, f"select i.id, b.pitcher_id {source}")
-    values = _matrix(con, f"select (throws = 'L')::float, {records} {source}")
+    values = _matrix(con, f"select (throws = 'L')::float, b.batters::float, {records} {source}")
     ids = out.pop("id")
     row = np.minimum(np.searchsorted(innings["id"], ids), len(innings["id"]) - 1)
     known = innings["id"][row] == ids
-    out |= {"moment": row, "pitcher_left": values[:, 0], "pitcher": values[:, 1:]}
+    out |= {"moment": row, "pitcher_left": values[:, 0], "usual_batters": values[:, 1], "pitcher": values[:, 2:]}
     return {name: v[known] for name, v in out.items()}
 
 

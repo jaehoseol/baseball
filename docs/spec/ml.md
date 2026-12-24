@@ -29,9 +29,12 @@
 3. 두 투수의 비교: 대안 투수의 목록(`create_bullpen`, `load_alternatives`)과 각자의 예상 실점(`replace_pitcher`)까지 구현됨.
    ([0023](../decisions/0023-available-relievers.md)) 대안들의 평균과 비교한다. ([0024](../decisions/0024-compare-with-the-average-alternative.md))
 4. 승리 확률로 변환: 구현됨. ([0025](../decisions/0025-win-probability-table.md)) `baseball.features.win_tables`.
-   1~4를 이은 것이 `baseball.learn.pc_score.pc_score` 다.
+5. 불펜을 일찍 쓰는 비용: 구현됨. ([0026](../decisions/0026-cost-of-using-the-bullpen.md))
+   1~5를 이은 것이 `baseball.learn.pc_score.pc_score` 다.
 
 ### 실제 결과로 검증 (2026-12-24)
+
+아래 숫자는 불펜 비용을 넣기 전의 PC Score 로 잰 것이다. 이번 이닝의 결과만 본다.
 
 감독이 투수를 바꾼 순간과 같은 수의 그대로 둔 순간을 모아 이닝 끝까지의 실제 실점을 봤다(`scripts/check_outcomes.py`, 경기의 40%).
 실점을 PC Score 와 같은 표로 승리 확률로 바꾸고, 같은 아웃·주자의 평균과의 차이를 잰다. 괄호는 95% 구간이다.
@@ -61,8 +64,9 @@
 `python scripts/show_game.py data/warehouse data/models NYN201804160` 은 한 경기를 타석별로 보여 준다(그 시즌보다 앞까지만 학습한 모델이 필요하다. 약 1분).
 2018-04-16 워싱턴 8 - 6 메츠에서 드러난 점:
 
-- **불펜을 일찍 쓰는 비용이 없다.** 1회부터 마무리 투수를 가장 좋은 대안으로 꼽고, 평균 이하의 선발에게는 1회에 +0.5%p 가 나온다.
-  남은 이닝을 누가 던질지, 그 투수를 나중에 쓰지 못한다는 점을 보지 않기 때문이다.
+- 처음에는 1회부터 마무리 투수를 가장 좋은 대안으로 꼽았다. 비용을 넣은 뒤([0026](../decisions/0026-cost-of-using-the-bullpen.md))
+  메츠의 1회는 −5.8 ~ −4.8%p 가 됐다. 워싱턴이 1점 앞선 8회말에는 마무리 두리틀이 아니라 매드슨을 권하고(+1.3 대 0.0),
+  9회말을 앞두고는 두리틀을 권한다(+5.7).
 - 투구 수는 입력에 없다. 상대한 타자 수만 안다.
 - 최근 10일 안에 던지지 않은 투수(A.J. Cole)는 대안에 없었다.
 

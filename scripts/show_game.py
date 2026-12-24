@@ -4,7 +4,7 @@
 
 Each row is the moment after a plate appearance: what has just happened, what the current pitcher and the average
 alternative would allow until the end of the inning, PC Score in percentage points, and the best three
-alternatives. "->" marks the changes that were made.
+alternatives with what each would gain. "->" marks the changes that were made.
 """
 
 import json
@@ -53,14 +53,14 @@ for side, team in ((0, home), (1, visitor)):
         state, lead = int(data["state"][i]), int(data["matchup"][i, MATCHUP.index("lead")])
         bases = "".join(str(b + 1) if state >> b & 1 else "-" for b in range(3))
         mine = np.flatnonzero(others["moment"] == i)
-        best = mine[np.argsort(-r["each_win"][mine])][:3]
+        best = mine[np.argsort(-r["each_net"][mine])][:3]
         after = "end" if data["inning_over"][i] else f"{outs} out"
         print(
             f"{inning:2} {after:5} {bases} {lead:+d}  {names[batter]}: {text} | {r['runs'][i]:.2f}, {r['other_runs'][i]:.2f}"
             f" | {100 * r['win'][i]:.0f}% | {100 * r['pc_score'][i]:+.1f} | "
-            + ", ".join(f"{names[others['pitcher_id'][k]]} {r['each_runs'][k]:.2f}" for k in best)
+            + ", ".join(f"{names[others['pitcher_id'][k]]} {100 * r['each_net'][k]:+.1f}" for k in best)
         )
         if following and following != data["pitcher_id"][i]:
             k = mine[others["pitcher_id"][mine] == following]
-            shown = f"{r['each_runs'][k[0]]:.2f}, {100 * (r['each_win'][k[0]] - r['win'][i]):+.1f}" if len(k) else "not in the list"
+            shown = f"{r['each_runs'][k[0]]:.2f}, {100 * r['each_net'][k[0]]:+.1f}" if len(k) else "not in the list"
             print(f"   -> {names[data['pitcher_id'][i]]} out, {names[following]} in ({shown})")

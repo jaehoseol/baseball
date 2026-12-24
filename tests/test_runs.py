@@ -89,7 +89,7 @@ def test_moments_know_the_runs_to_come_but_not_the_pinch_hitter(con):
 
 
 def test_alternatives_are_the_bullpen_without_those_who_already_pitched(con):
-    con.execute("insert into bullpen select 2001, game_id, 0, unnest(['fresh', 'hp']) from game where season = 2001")
+    con.execute("insert into bullpen select 2001, game_id, 0, unnest(['fresh', 'hp']), 4 from game where season = 2001")
     con.execute("insert into pitcher_asof select * replace ('fresh' as person_id) from pitcher_asof where person_id = 'hp'")
     con.execute("insert into person values ('fresh', 'R', 'L')")
     data = load_innings(con, 2001, 2001)
@@ -136,6 +136,20 @@ def test_chain_adds_up_the_plate_appearances():
     assert dist.sum(1) == pytest.approx([1, 1], abs=1e-5)
 
 
+def test_later_innings_lose_whoever_is_used_now():
+    pytest.importorskip("torch")
+    from baseball.learn.pc_score import later_runs
+
+    now, later = np.array([1.0, 1.0, 1.0]), np.array([2, 2, 0])
+    current = np.array([[0.3, 0.0], [0.3, 3.0], [0.3, 3.0]])  # tired; two innings left after this one; the ninth
+    moment = np.array([0, 0, 0, 1, 1, 1, 2, 2, 2])
+    stay, more = later_runs(now, later, current, moment, np.tile([0.4, 0.5, 0.9], 3), np.ones(9))
+    assert stay == pytest.approx([0.9, 0.6, 0])
+    assert more[:3] == pytest.approx([0.5, 0.4, 0])  # the worst has to fill in for the one used now
+    assert more[3:6] == pytest.approx([0.8, 0.7, 0.3])  # and the current pitcher's two innings are lost
+    assert more[6:] == pytest.approx([0, 0, 0])
+
+
 def test_pc_score_prefers_the_better_pitcher(con):
     torch = pytest.importorskip("torch")
     from baseball.features import WinTable
@@ -154,7 +168,8 @@ def test_pc_score_prefers_the_better_pitcher(con):
     better, worse = data["pitcher"][[1, 1]]
     better[HR] /= 5
     worse[HR] *= 5
-    others = {"moment": np.array([1, 2]), "pitcher": np.stack([better, worse]), "pitcher_left": np.zeros(2)}
+    others = {"moment": np.array([1, 2]), "pitcher": np.stack([better, worse]), "pitcher_left": np.zeros(2),
+              "usual_batters": np.array([4.0, 4.0]), "pitcher_id": np.array(["better", "worse"])}  # fmt: skip
     torch.manual_seed(0)
     out = pc_score(Matchup(Player2Vec(), Player2Vec()).eval(), moves, (WinTable(scoring, scoring),) * 2, data, others)
     assert np.isnan(out["pc_score"][0])  # nobody to compare with

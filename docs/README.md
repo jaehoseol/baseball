@@ -81,6 +81,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0023 대안 투수는 최근 10일 안에 그 팀에서 주로 구원으로 던진 투수](decisions/0023-available-relievers.md)
 - [0024 PC Score 는 대안 투수들의 평균과 비교](decisions/0024-compare-with-the-average-alternative.md)
 - [0025 승리 확률은 이닝별 득점 분포로 계산한 표에서](decisions/0025-win-probability-table.md)
+- [0026 PC Score 는 불펜을 일찍 쓰는 비용을 뺀다](decisions/0026-cost-of-using-the-bullpen.md)
 
 ### 스펙
 

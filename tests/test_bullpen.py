@@ -5,14 +5,14 @@ import datetime as dt
 import duckdb
 import pytest
 
-from baseball.features import create_bullpen
+from baseball.features import create_bullpen, create_usual_batters
 
 
 @pytest.fixture
 def con():
     con = duckdb.connect()
     con.execute("create table game (season int, game_id text, date date, number int, home text, visitor text)")
-    con.execute("create table event (season int, game_id text, batting_team int, pitcher_id text, event_seq int)")
+    con.execute("create table event (season int, game_id text, batting_team int, pitcher_id text, event_seq int, is_pa bool default true)")
     return con
 
 
@@ -21,7 +21,7 @@ def play(con, gid, date, *pitchers, number=0, home="BOS", visitor="NYA"):
     con.execute("insert into game values (?, ?, ?, ?, ?, ?)", [date.year, gid, date, number, home, visitor])
     side = 0 if home == "BOS" else 1
     for i, p in enumerate(pitchers):
-        con.execute("insert into event values (?, ?, ?, ?, ?)", [date.year, gid, side, p, i])
+        con.execute("insert into event (season, game_id, batting_team, pitcher_id, event_seq) values (?, ?, ?, ?, ?)", [date.year, gid, side, p, i])
 
 
 def bullpen(con, gid):
@@ -46,3 +46,16 @@ def test_the_end_of_the_last_season_counts_only_in_the_first_days(con):
     assert bullpen(con, "OPEN") == {"veteran"}
     assert bullpen(con, "DAY4") == {"veteran", "rookie"}
     assert bullpen(con, "DAY5") == {"rookie"}
+
+
+def test_usual_batters_by_role_and_only_from_earlier_games(con):
+    def usual(gid, p):
+        return con.execute("select batters from usual_batters where game_id = ? and pitcher_id = ?", [gid, p]).fetchone()[0]
+
+    play(con, "A", dt.date(2001, 6, 1), "p", "p", "p", "r")
+    play(con, "B", dt.date(2001, 6, 2), "x", "p")
+    play(con, "C", dt.date(2001, 6, 3), "p", "r", "r")
+    create_usual_batters(con)
+    assert usual("C", "p") == 3  # his start, not his relief
+    assert usual("C", "r") == 1
+    assert usual("A", "p") == 25 and usual("A", "r") == 5  # nothing known yet
