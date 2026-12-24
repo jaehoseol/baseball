@@ -16,4 +16,4 @@
 | 16 | 흑인 리그 파일(`.EVR`, 2,408경기)에는 Game Log 가 없어 점수·집계를 대조하지 못했다 | 필요해질 때 | [state-engine](spec/state-engine.md) |
 | 17 | MLB 와 KBO 를 한 웨어하우스에 담을지, 따로 둘지. 지금 빌드는 이벤트 디렉터리 하나만 읽고 시즌마다 한 파일을 쓰므로 같은 시즌의 두 소스를 함께 담지 못한다. 함께 담으면 KBO 구단 코드가 Retrosheet 팀 코드와 겹치지 않아야 한다 | KBO 어댑터 착수 시 | [schema](spec/schema.md), [ids](spec/ids.md) |
 | 18 | KBO 데이터를 어디서 정당하게 얻을 것인가. koreabaseball.com 은 사전 동의 없는 자동 수집과 2차 가공을 금지한다. [0005](decisions/0005-no-legacy-data-recrawl.md) 의 재수집은 이 문제가 풀릴 때까지 보류한다 | KBO 어댑터 착수 전 | [kbo-adapter](spec/kbo-adapter.md) |
-| 19 | PC Score 가 얼마 이상일 때 교체 신호로 볼지. PC Score 의 크기가 실제보다 큰 것을 보정할지(방향은 실제 결과와 맞았다) | PC Score 를 화면에 보여 주기 전 | [0019](decisions/0019-pc-score-is-the-benefit-of-a-change.md) |
+| 19 | 내일 경기의 비용을 PC Score 에 넣을지([0028](decisions/0028-no-signal-threshold.md)). PC Score 의 크기가 실제보다 큰 것을 보정할지(방향은 실제 결과와 맞았다) | PC Score 를 화면에 보여 주기 전 | [0019](decisions/0019-pc-score-is-the-benefit-of-a-change.md) |
