@@ -84,13 +84,18 @@ from pitching_situation s
 join after a using (season, game_id, event_seq)
 join half h on h.season = s.season and h.game_id = s.game_id and h.batting_team = s.batting_team and h.inning = s.inning
 left join half n on n.season = h.season and n.game_id = h.game_id and n.batting_team = h.batting_team and n.nth = h.nth + 1
-where hash(s.game_id) % 100 < $percent and (not s.inning_over or n.inning is not null)
+where hash(s.game_id) % 100 < $percent and ($game is null or s.game_id = $game) and (not s.inning_over or n.inning is not null)
   and ($walk_offs or not (case when s.inning_over then n.inning else s.inning end >= 9 and s.batting_team = 1))
 """
 
 
 def load_innings(
-    con: duckdb.DuckDBPyConnection, first_season: int, last_season: int, percent: int = 100, walk_offs: bool = False
+    con: duckdb.DuckDBPyConnection,
+    first_season: int,
+    last_season: int,
+    percent: int = 100,
+    walk_offs: bool = False,
+    game: str | None = None,
 ) -> dict[str, np.ndarray]:
     """Every moment after a plate appearance, with what is left of the inning; needs ``create_matchups``
     and ``create_pitching_situation``.
@@ -99,10 +104,10 @@ def load_innings(
     ``pitcher`` (n x FEATURES), ``batters`` (n x 9 x FEATURES, in the order they are due up), ``league``,
     ``matchup`` (n x MATCHUP; hands of the pitcher, the rest as it is for the first batter), ``hands``
     (n x 9 x left, switch), ``state``, ``runs`` (that scored in the rest of the inning, whoever pitched) and
-    keys. ``percent`` takes a sample of the games. Home halves from the ninth on are left out unless ``walk_offs``:
+    keys. ``percent`` takes a sample of the games, ``game`` a single one. Home halves from the ninth on are left out unless ``walk_offs``:
     their ``runs`` are cut short by the winning run, so they cannot be compared with a prediction.
     """
-    con.execute(_POINTS, {"first": first_season, "last": last_season, "percent": percent, "walk_offs": walk_offs})
+    con.execute(_POINTS, {"first": first_season, "last": last_season, "percent": percent, "walk_offs": walk_offs, "game": game})
     keys = ("id", "season", "game_id", "event_seq", "pitcher_id", "batting_team", "inning_over", "state", "runs")
     out = _numpy(con, f"select {', '.join(keys)} from inning_point order by id")
     rates = ", ".join(f"l_{o}::float" for o in PA_OUTCOMES)

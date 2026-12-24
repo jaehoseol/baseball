@@ -99,6 +99,10 @@ def test_alternatives_are_the_bullpen_without_those_who_already_pitched(con):
     assert others["pitcher"].shape == (len(others["moment"]), len(FEATURES)) and (others["pitcher_left"] == 1).all()
 
 
+def test_a_single_game(con):
+    assert set(load_innings(con, 2000, 2001, game="BOS200104010")["game_id"]) == {"BOS200104010"}
+
+
 def test_chain_adds_up_the_plate_appearances():
     torch = pytest.importorskip("torch")
     from baseball.learn.matchup import Matchup
