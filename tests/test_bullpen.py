@@ -11,14 +11,14 @@ from baseball.features import create_bullpen, create_usual_batters
 @pytest.fixture
 def con():
     con = duckdb.connect()
-    con.execute("create table game (season int, game_id text, date date, number int, home text, visitor text)")
+    con.execute("create table game (season int, game_id text, date date, number int, home text, visitor text, league text default 'AL')")
     con.execute("create table event (season int, game_id text, batting_team int, pitcher_id text, event_seq int, is_pa bool default true)")
     return con
 
 
 def play(con, gid, date, *pitchers, number=0, home="BOS", visitor="NYA"):
     """The pitchers of BOS in order of appearance; it is in the field while the visitor (or the home team) bats."""
-    con.execute("insert into game values (?, ?, ?, ?, ?, ?)", [date.year, gid, date, number, home, visitor])
+    con.execute("insert into game (season, game_id, date, number, home, visitor) values (?, ?, ?, ?, ?, ?)", [date.year, gid, date, number, home, visitor])
     side = 0 if home == "BOS" else 1
     for i, p in enumerate(pitchers):
         con.execute("insert into event (season, game_id, batting_team, pitcher_id, event_seq) values (?, ?, ?, ?, ?)", [date.year, gid, side, p, i])
@@ -46,6 +46,25 @@ def test_the_end_of_the_last_season_counts_only_in_the_first_days(con):
     assert bullpen(con, "OPEN") == {"veteran"}
     assert bullpen(con, "DAY4") == {"veteran", "rookie"}
     assert bullpen(con, "DAY5") == {"rookie"}
+
+
+def test_whoever_did_not_pitch_after_such_work_last_season_is_not_available(con):
+    def available(gid):
+        return con.execute("select available from bullpen where game_id = ? and pitcher_id = 'r'", [gid]).fetchone()[0]
+
+    # last season's reliever pitches every third day
+    for i in range(120):
+        day = dt.date(2000, 5, 1) + dt.timedelta(i)
+        play(con, f"X{i}", day, *(["ace", "old"] if i % 3 == 0 else ["ace"]))
+    play(con, "A", dt.date(2001, 6, 1), "ace", "r")
+    play(con, "B", dt.date(2001, 6, 2), "ace")
+    play(con, "C", dt.date(2001, 6, 3), "ace")
+    play(con, "D", dt.date(2001, 6, 4), "ace")
+    play(con, "E", dt.date(2001, 6, 9), "ace")
+    create_bullpen(con)
+    assert [available(g) for g in "BCDE"] == [0, 0, 1, 1]
+    # nothing is known before the first season
+    assert con.execute("select min(available) from bullpen where season = 2000").fetchone() == (1,)
 
 
 def test_usual_batters_by_role_and_only_from_earlier_games(con):

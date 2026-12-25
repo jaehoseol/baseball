@@ -90,12 +90,13 @@ def test_moments_know_the_runs_to_come_but_not_the_pinch_hitter(con):
 
 
 def test_alternatives_are_the_bullpen_without_those_who_already_pitched(con):
-    con.execute("insert into bullpen select 2001, game_id, 0, unnest(['fresh', 'hp']), 4 from game where season = 2001")
-    con.execute("insert into pitcher_asof select * replace ('fresh' as person_id) from pitcher_asof where person_id = 'hp'")
+    con.execute("insert into bullpen select 2001, game_id, 0, unnest(['fresh', 'hp', 'tired']), 4, unnest([0.9, 1, 0.4]) from game where season = 2001")
+    con.execute("insert into pitcher_asof select * replace (unnest(['fresh', 'tired']) as person_id) from pitcher_asof where person_id = 'hp'")
     con.execute("insert into person values ('fresh', 'R', 'L')")
     data = load_innings(con, 2001, 2001)
     others = load_alternatives(con, data)
     assert set(others["pitcher_id"]) == {"fresh"}
+    assert set(load_alternatives(con, data, least_available=0)["pitcher_id"]) == {"fresh", "tired"}
     assert others["moment"].tolist() == np.flatnonzero(data["batting_team"] == 0).tolist()
     assert others["pitcher"].shape == (len(others["moment"]), len(FEATURES)) and (others["pitcher_left"] == 1).all()
 

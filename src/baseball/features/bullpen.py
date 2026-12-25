@@ -1,4 +1,4 @@
-"""Who could relieve in a game (ADR 0023). This is its only definition.
+"""Who could relieve in a game (ADR 0023) and who of them needs rest (ADR 0033). This is its only definition.
 
 Retrosheet has no list of the available pitchers, so they are taken from what the team did before the game.
 """
@@ -11,7 +11,7 @@ DAYS = 10
 OPENING_DAYS = 5  # until then the last DAYS of the team's previous season count too
 
 _SQL = f"""
-create or replace temp table bullpen as
+create or replace temp table bullpen_member as
 with thrown as (
   select season, game_id, batting_team, pitcher_id, min(event_seq) as entered, count(*) filter (is_pa) as batters
   from event group by all
@@ -34,6 +34,62 @@ with thrown as (
   where t.date < t.opened + {OPENING_DAYS}
 )
 select season, game_id, batting_team, pitcher_id, avg(batters) filter (not started) as batters from recent group by all having avg(started::int) < 0.5
+"""
+
+SEASONS = 3  # before the season, that say what managers do with tired pitchers
+ENOUGH = 30  # rows to go by; with fewer a coarser description of the workload is used
+
+# batters faced yesterday (or earlier today), two and three days ago, in classes
+_LOAD = """
+create or replace temp table bullpen_load as
+with worked as (
+  select pitcher_id, date, number, count(*) filter (is_pa) as batters
+  from event join game using (season, game_id) group by all
+), load as (
+  select b.season, b.game_id, b.batting_team, b.pitcher_id, b.batters, g.league,
+    coalesce(sum(w.batters) filter (w.date >= g.date - 1), 0) as d1,
+    coalesce(sum(w.batters) filter (w.date = g.date - 2), 0) as d2,
+    coalesce(sum(w.batters) filter (w.date = g.date - 3), 0) as d3
+  from bullpen_member b join game g using (season, game_id)
+  left join worked w on w.pitcher_id = b.pitcher_id
+    and w.date between g.date - 3 and g.date and (w.date < g.date or w.number < g.number)
+  group by all
+)
+select l.* exclude (d1, d2, d3),
+  case when d1 = 0 then 0 when d1 <= 3 then 1 when d1 <= 5 then 2 when d1 <= 8 then 3 when d1 <= 12 then 4 else 5 end as one,
+  case when d2 = 0 then 0 when d2 <= 8 then 1 when d2 <= 12 then 2 else 3 end as two,
+  case when d3 = 0 then 0 when d3 <= 12 then 1 else 2 end as three,
+  exists (from worked w join game g on g.season = l.season and g.game_id = l.game_id
+    where w.pitcher_id = l.pitcher_id and w.date = g.date and w.number = g.number) as pitched
+from load l
+"""
+
+_AVAILABLE = f"""
+create or replace temp table bullpen as
+with own as (
+  select *, avg(pitched::int) over (partition by season, league, pitcher_id) as usual from bullpen_load
+), season_sum as (
+  select season, league, one, two, three, count(*) as n, sum(pitched::int) as pitched, sum(usual) as usual from own group by all
+), known as (
+  select s.season, p.league, one, two, three, sum(n) as n, sum(pitched) as pitched, sum(usual) as usual
+  from season_sum p join (select distinct season from season_sum) s on p.season between s.season - {SEASONS} and s.season - 1
+  group by all
+), fresh as (  -- in use, but not in the last two days
+  select season, league, sum(pitched) / sum(usual) as rate from known where one = 0 and two = 0 and three = 1 group by all
+), sets as (
+  select season, league, one, two, three, grouping(two) + grouping(three) as coarse, sum(n) as n, sum(pitched) / nullif(sum(usual), 0) as rate
+  from known group by grouping sets ((season, league, one, two, three), (season, league, one, two), (season, league, one))
+), chance as (
+  select season, league, one, two, three, coarse, least(sets.rate / fresh.rate, 1) as available
+  from sets join fresh using (season, league) where n >= {ENOUGH}
+)
+select l.season, l.game_id, l.batting_team, l.pitcher_id, l.batters,
+  case when l.one = 0 and l.two = 0 and l.three = 0 then 1
+    else coalesce(a.available, b.available, c.available, 1) end as available
+from bullpen_load l
+left join chance a on a.coarse = 0 and a.season = l.season and a.league = l.league and a.one = l.one and a.two = l.two and a.three = l.three
+left join chance b on b.coarse = 1 and b.season = l.season and b.league = l.league and b.one = l.one and b.two = l.two
+left join chance c on c.coarse = 2 and c.season = l.season and c.league = l.league and c.one = l.one
 """
 
 
@@ -65,10 +121,16 @@ def create_usual_batters(con: duckdb.DuckDBPyConnection) -> None:
 
 
 def create_bullpen(con: duckdb.DuckDBPyConnection) -> None:
-    """Create the table ``bullpen(season, game_id, batting_team, pitcher_id, batters)``.
+    """Create the table ``bullpen(season, game_id, batting_team, pitcher_id, batters, available)``.
 
     One row per game, team in the field (named by who bats, as in ``event``) and pitcher who appeared for that
     team in the DAYS before the game and started less than half of those games. ``batters`` is how many he faced on average when he relieved. Whoever has already pitched in
     the game itself has to be left out by the reader, who knows the moment.
+
+    ``available`` is how likely he is to be fit to pitch after the work of his last three days: how much less often
+    pitchers with that workload were used than they usually were, compared with those who had two days of rest. It
+    comes from the same league in the SEASONS before, and is 1 where there are none.
     """
     con.execute(_SQL)
+    con.execute(_LOAD)
+    con.execute(_AVAILABLE)

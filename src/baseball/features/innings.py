@@ -168,20 +168,23 @@ def load_innings(
     return {name: values[known] for name, values in out.items()}
 
 
-def load_alternatives(con: duckdb.DuckDBPyConnection, innings: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+def load_alternatives(
+    con: duckdb.DuckDBPyConnection, innings: dict[str, np.ndarray], least_available: float = 0.5
+) -> dict[str, np.ndarray]:
     """Everybody who could take over at the moments of the last ``load_innings``.
 
     ``moment`` is the row in ``innings``, ``pitcher_id`` who it is, ``pitcher`` his record (FEATURES),
-    ``pitcher_left`` his hand and ``usual_batters`` how many he faces when he relieves. The current pitcher and whoever has already left the game are not in it.
+    ``pitcher_left`` his hand and ``usual_batters`` how many he faces when he relieves. The current pitcher and whoever has already left the game are not in it,
+    nor who is less likely than ``least_available`` to be fit to pitch today (see ``create_bullpen``); 0 keeps everybody.
     """
     records = ", ".join(f"p.{f}::float" for f in FEATURES)
-    source = """from inning_point i
+    source = f"""from inning_point i
         join bullpen b on b.season = i.season and b.game_id = i.game_id and b.batting_team = i.batting_team
         join pitcher_asof p on p.season = i.season and p.game_id = i.game_id and p.person_id = b.pitcher_id
         left join (select season, game_id, batting_team, pitcher_id, min(event_seq) as entered from event group by all) e
           on e.season = i.season and e.game_id = i.game_id and e.batting_team = i.batting_team and e.pitcher_id = b.pitcher_id
         left join person on person.id = b.pitcher_id
-        where entered is null or entered > i.event_seq order by i.id, b.pitcher_id"""
+        where (entered is null or entered > i.event_seq) and b.available >= {float(least_available)} order by i.id, b.pitcher_id"""
     out = _numpy(con, f"select i.id, b.pitcher_id {source}")
     values = _matrix(con, f"select (throws = 'L')::float, b.batters::float, {records} {source}")
     ids = out.pop("id")
