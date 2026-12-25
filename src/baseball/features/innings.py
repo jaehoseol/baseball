@@ -11,6 +11,7 @@ import numpy as np
 
 from baseball.features.matchup import MATCHUP, OUTCOME, PA_OUTCOMES
 from baseball.features.player_record import FEATURES
+from baseball.warehouse import RULES
 
 STATES = 24
 END = STATES
@@ -96,6 +97,7 @@ def load_innings(
     percent: int = 100,
     walk_offs: bool = False,
     game: str | None = None,
+    rules: dict[str, bool] | None = None,
 ) -> dict[str, np.ndarray]:
     """Every moment after a plate appearance, with what is left of the inning; needs ``create_matchups``
     and ``create_pitching_situation``.
@@ -107,7 +109,12 @@ def load_innings(
     ``usual_batters`` (how many the pitcher faces in a game like this), ``started`` (he is the
     starter) and keys. ``percent`` takes a sample of the games, ``game`` a single one. Home halves from the ninth on are left out unless ``walk_offs``:
     their ``runs`` are cut short by the winning run, so they cannot be compared with a prediction.
+
+    One array of bool per name in ``RULES``: whether the game is played by that rule. That is as it was in the league
+    and season, unless ``rules`` turns it on or off, e.g. ``{"three_batter_minimum": False}``.
     """
+    if unknown := set(rules or ()) - set(RULES):
+        raise ValueError(f"unknown rules: {sorted(unknown)}")
     con.execute(_POINTS, {"first": first_season, "last": last_season, "percent": percent, "walk_offs": walk_offs, "game": game})
     keys = ("id", "season", "game_id", "event_seq", "pitcher_id", "batting_team", "inning_over", "state", "runs")
     out = _numpy(con, f"select {', '.join(keys)} from inning_point order by id")
@@ -128,6 +135,15 @@ def load_innings(
            on u.season = i.season and u.game_id = i.game_id and u.batting_team = i.batting_team and u.pitcher_id = i.pitcher_id
            order by i.id""",
     )
+    in_force = ", ".join(f"coalesce(bool_or(rule = '{name}'), false)::int" for name in RULES)
+    played = _matrix(
+        con,
+        f"""select {in_force} from inning_point i join game g using (season, game_id)
+            left join league_rule r on r.season = i.season and r.league = g.league group by i.id order by i.id""",
+    )
+    for k, name in enumerate(RULES):
+        choice = (rules or {}).get(name)
+        out[name] = played[:, k] == 1 if choice is None else np.full(len(played), choice)
     out["usual_batters"], out["started"] = role[:, 0], role[:, 1] == 1
     out["league"] = _matrix(con, f"select {rates} {joined}")
     out["pitcher"] = _matrix(con, f"select {records} {joined}")

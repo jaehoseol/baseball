@@ -4,6 +4,7 @@
 
 About 50 seconds per season at 40 percent of the games. The moments are kept in MOMENTS_FILE (.npz), and read from it
 when it exists. Moments are taken as in check_outcomes.py: every change, and as many without one, weighted up.
+Those at which the rules do not allow a change are left out.
 """
 
 import json
@@ -123,7 +124,6 @@ print(f"\nhigh PC Score, seldom changed: {share(apart):.2f}% of moments, {share(
 fresh = ~d["starter"] & (d["faced"] < 3)
 groups = {
     "starter": d["starter"], "reliever": ~d["starter"], "reliever, fewer than 3 batters so far": fresh,
-    "  the same, since 2020, inning going on (not allowed)": fresh & ~d["over"] & (d["season"] >= 2020),
     "inning over": d["over"], "inning going on, bases empty": ~d["over"] & (d["runners"] == 0),
     "inning going on, runners on": ~d["over"] & (d["runners"] == 1),
     "innings 1-3": d["inning"] <= 3, "innings 4-5": (d["inning"] > 3) & (d["inning"] <= 5),
@@ -151,8 +151,7 @@ def mean(x, m):
 
 
 print("\nwin probability against the average of the same outs and runners, points (moments)")
-allowed = ~(fresh & ~d["over"] & (d["season"] >= 2020))
-for name, m in (("seldom changed", apart), ("seldom changed, change allowed", apart & allowed), ("mostly changed", both)):
+for name, m in (("seldom changed", apart), ("mostly changed", both)):
     for what, c in (("pitcher kept", ~changed), ("changed", changed)):
         if (m & c).sum() > 100:
             print(f"  {name:31} {what:13} {(m & c).sum():6,}  predicted for the current pitcher {mean(d['now'], m & c)}  happened {mean(d['win'], m & c)}")
@@ -169,7 +168,7 @@ def difference(name, m):
     print(f"  {name:18} {(m & changed).sum():6,} changed, {(m & ~changed).sum():6,} kept  {100 * b[1]:+.2f} ±{error:.2f}")
 
 
-print("\nhigh, seldom changed, change allowed: changed minus kept in this inning, points")
-difference("all", apart & allowed)
+print("\nhigh, seldom changed: changed minus kept in this inning, points")
+difference("all", apart)
 for name, a, b in (("innings 1-3", 0, 3), ("innings 4-5", 3, 5), ("innings 6-7", 5, 7), ("innings 8 and later", 7, 99)):
-    difference(name, apart & allowed & (d["inning"] > a) & (d["inning"] <= b))
+    difference(name, apart & (d["inning"] > a) & (d["inning"] <= b))

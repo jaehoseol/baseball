@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from baseball.retro.gamelog import read_gamelog
-from baseball.sources.retrosheet.fetch import LEAGUES
+from baseball.sources.retrosheet.fetch import LEAGUES, RULES
 from baseball.warehouse import build, build_id, build_masters, connect
 
 FIXTURES = Path(__file__).parent / "fixtures" / "retrosheet"
@@ -22,6 +22,7 @@ def events(tmp_path_factory):
         (root / path.name[3:7]).mkdir(exist_ok=True)
         shutil.copy(path, root / path.name[3:7])
     (root / "leagues.json").write_text(json.dumps(LEAGUES))
+    (root / "rules.json").write_text(json.dumps(RULES))
     return root
 
 
@@ -124,6 +125,24 @@ def test_a_league_the_source_does_not_name_is_an_error(events, tmp_path):
     (source / "leagues.json").write_text('{".EVN": "NL"}')
     with pytest.raises(ValueError, match="EVA"):
         build(source, tmp_path / "wh", jobs=1)
+
+
+def test_rules_hold_for_the_leagues_and_seasons_the_source_says(events, tmp_path):
+    source = tmp_path / "events"
+    shutil.copytree(events, source)
+    seasons = sorted(int(d.name) for d in source.iterdir() if d.is_dir())
+    last = seasons[-1]
+    (source / "rules.json").write_text(json.dumps({"NL": {"automatic_runner": [last, None]}, "AL": {"automatic_runner": [1800, last - 1]}}))
+    build(source, tmp_path / "wh", jobs=1)
+    rows = connect(tmp_path / "wh").execute("select season, league, rule from league_rule").fetchall()
+    assert set(rows) == {(last, "NL", "automatic_runner")} | {(s, "AL", "automatic_runner") for s in seasons[:-1]}
+    # without the file no league has any of them
+    (source / "rules.json").unlink()
+    build(source, tmp_path / "none", jobs=1)
+    assert connect(tmp_path / "none").execute("select count(*) from league_rule").fetchone() == (0,)
+    (source / "rules.json").write_text('{"NL": {"golden_goal": [2000, null]}}')
+    with pytest.raises(ValueError, match="golden_goal"):
+        build(source, tmp_path / "other", jobs=1)
 
 
 def test_missing_season_is_an_error(events, tmp_path):

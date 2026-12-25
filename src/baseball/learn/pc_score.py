@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from baseball.features import AUTOMATIC_RUNNER, MATCHUP, WinTable
+from baseball.features import MATCHUP, WinTable
 from baseball.learn.matchup import Matchup
 from baseball.learn.runs import TOP, replace_pitcher, run_distribution
 
 
 BATTERS_PER_INNING = 4.3
+MINIMUM_BATTERS = 3  # under the rule three_batter_minimum
 LOST_LATER = 0.40  # innings a reliever pitches less in the next four days per inning today; 2011-2015, scripts/check_rest.py
 
 
@@ -61,6 +62,12 @@ def later_runs(now, later, current, moment, quality, capacity) -> tuple[np.ndarr
     return stay, out, worn
 
 
+def may_change(innings: dict[str, np.ndarray]) -> np.ndarray:
+    """Whether the rules let the pitcher be replaced now; injuries, which are excepted, are not known."""
+    faced = innings["matchup"][:, MATCHUP.index("batters_faced")]
+    return ~(innings["three_batter_minimum"] & (faced < MINIMUM_BATTERS) & ~innings["inning_over"].astype(bool))
+
+
 def pc_score(
     model: Matchup, transitions: np.ndarray, tables: tuple[WinTable, WinTable], innings: dict[str, np.ndarray],
     others: dict[str, np.ndarray],
@@ -72,15 +79,15 @@ def pc_score(
     to win lost by that; ``each_tomorrow``, the chance to win lost in the next days because the bullpen is used more;
     ``each_net`` = each_win - each_cost - each_tomorrow - win.
     One value per moment: ``runs`` and ``win`` of the current pitcher; ``other_runs`` and ``other_win`` averaged over
-    the alternatives; ``pc_score``, the highest each_net (nan without an alternative), and
+    the alternatives; ``pc_score``, the highest each_net (nan without an alternative or if ``allowed``, see ``may_change``, is false), and
     ``average_net``, their average; ``later_runs`` if nobody changes; ``wins``, the chance to win after 0, 1, ... runs allowed.
     """
     values = np.arange(TOP + 1)
     m = {name: innings["matchup"][:, MATCHUP.index(name)] for name in ("inning", "lead", "bats_at_home", "outs")}
-    before, since = (
+    ordinary, with_runner = (
         t.fielding_team_wins(m["inning"], m["bats_at_home"], m["lead"], innings["inning_over"]) for t in tables
     )
-    wins = np.where((innings["season"] >= AUTOMATIC_RUNNER)[:, None], since, before)
+    wins = np.where(innings["automatic_runner"][:, None], with_runner, ordinary)
     now = run_distribution(model, transitions, innings)
     moment = others["moment"]
     out = {"runs": now @ values, "win": (now * wins).sum(1)}
@@ -112,7 +119,8 @@ def pc_score(
     out["each_tomorrow"] = LOST_LATER * worn * tomorrow_run
     out["each_net"] = out["each_win"] - out["each_cost"] - out["each_tomorrow"] - out["win"][moment]
     out["average_net"] = np.bincount(moment, out["each_net"], minlength=len(now)) / count
+    out["allowed"] = may_change(innings)
     best = np.full(len(now), -np.inf)
     np.maximum.at(best, moment, out["each_net"])
-    out["pc_score"] = np.where(np.isfinite(best), best, np.nan)
+    out["pc_score"] = np.where(np.isfinite(best) & out["allowed"], best, np.nan)
     return out | {"wins": wins}

@@ -55,6 +55,7 @@ def con():
             marks = ", ".join("?" * len(SEASON_TABLES[name]))
             con.executemany(f"insert into {name} values ({marks}, {year})", tables[name])
     con.execute("create table person (id text, bats text, throws text)")
+    con.execute("create table league_rule as select 2001 as season, 'AL' as league, 'three_batter_minimum' as rule")
     con.execute("insert into person values ('hp', 'R', 'L'), ('v7', 'B', 'R'), ('v8', 'L', 'R')")
     create_matchups(con)
     create_pitching_situation(con)
@@ -101,6 +102,15 @@ def test_alternatives_are_the_bullpen_without_those_who_already_pitched(con):
 
 def test_a_single_game(con):
     assert set(load_innings(con, 2000, 2001, game="BOS200104010")["game_id"]) == {"BOS200104010"}
+
+
+def test_rules_are_those_of_the_league_unless_turned_on_or_off(con):
+    data = load_innings(con, 2001, 2001)
+    assert data["three_batter_minimum"].all() and not data["automatic_runner"].any()
+    data = load_innings(con, 2001, 2001, rules={"three_batter_minimum": False, "automatic_runner": True})
+    assert data["automatic_runner"].all() and not data["three_batter_minimum"].any()
+    with pytest.raises(ValueError, match="golden_goal"):
+        load_innings(con, 2001, 2001, rules={"golden_goal": True})
 
 
 def test_chain_adds_up_the_plate_appearances():
@@ -167,7 +177,7 @@ def test_pc_score_prefers_the_better_pitcher(con):
         moves[s, HR] = 0
         moves[s, HR, s, 1] = 1
     scoring = np.tile(np.r_[0.7, 0.3, np.zeros(9)], (2, 1))
-    data = load_innings(con, 2001, 2001, walk_offs=True)
+    data = load_innings(con, 2001, 2001, walk_offs=True, rules={"three_batter_minimum": False})
     data = {k: v[:3] for k, v in data.items()}
     better, worse = data["pitcher"][[1, 1]]
     better[HR] /= 5
@@ -179,3 +189,6 @@ def test_pc_score_prefers_the_better_pitcher(con):
     assert np.isnan(out["pc_score"][0])  # nobody to compare with
     assert out["pc_score"][1] > 0 > out["pc_score"][2]
     assert out["other_runs"][1] < out["runs"][1]
+    data["three_batter_minimum"] = np.ones(3, dtype=bool)
+    ruled = pc_score(Matchup(Player2Vec(), Player2Vec()).eval(), moves, (WinTable(scoring, scoring),) * 2, data, others)
+    assert (np.isnan(ruled["pc_score"]) >= ~ruled["allowed"]).all() and not ruled["allowed"].all()

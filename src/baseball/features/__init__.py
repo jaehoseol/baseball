@@ -16,10 +16,9 @@ from baseball.features.player_record import (
 )
 from baseball.features.situation import SITUATION, create_pitching_situation
 from baseball.features.usage import create_pitcher_usage
-from baseball.features.win import AUTOMATIC_RUNNER, WinTable, win_tables
+from baseball.features.win import WinTable, win_tables
 
 __all__ = [
-    "AUTOMATIC_RUNNER",
     "COUNTS",
     "END",
     "FEATURES",

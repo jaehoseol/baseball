@@ -2,6 +2,7 @@
 
 Input:  <events>/<year>/*.EV?  (canonical, never modified)
         <events>/leagues.json  written by the source: event file extension -> league name
+        <events>/rules.json    optional, written by the source: league -> rule -> [first season, last season or null]
 Output: <root>/<table>/season=<year>/data.parquet and <root>/_meta/<year>.json
 
 A season is skipped when its input files, the code that produces the rows and
@@ -25,7 +26,7 @@ import pyarrow.parquet as pq
 import baseball.retro
 from baseball.retro import EventFile
 from baseball.warehouse.extract import extract
-from baseball.warehouse.schema import SCHEMA_VERSION, SEASON_TABLES
+from baseball.warehouse.schema import RULES, SCHEMA_VERSION, SEASON_TABLES
 
 # table -> file in Retrosheet's biodata.zip; columns are kept as published, as text
 MASTER_FILES = {"person": "biofile0.csv", "team": "teams0.csv", "park": "ballparks0.csv"}
@@ -51,9 +52,25 @@ def _leagues(season_dir: Path) -> dict[str, str]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _fingerprint(paths: list[Path], leagues: dict[str, str]) -> dict:
+def _rules(season_dir: Path) -> list[tuple[str, str]]:
+    """(league, rule) for every rule in force in this season."""
+    path = season_dir.parent / "rules.json"
+    leagues = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if unknown := {rule for rules in leagues.values() for rule in rules} - set(RULES):
+        raise ValueError(f"{path} has unknown rules: {sorted(unknown)}")
+    season = int(season_dir.name)
+    return sorted(
+        (league, rule)
+        for league, rules in leagues.items()
+        for rule, (first, last) in rules.items()
+        if first <= season and (last is None or season <= last)
+    )
+
+
+def _fingerprint(paths: list[Path], leagues: dict[str, str], rules: list[tuple[str, str]]) -> dict:
     return {
         "leagues": leagues,
+        "rules": [list(r) for r in rules],
         "schema_version": SCHEMA_VERSION,
         "code": _code_hash(),
         "inputs": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
@@ -77,7 +94,8 @@ def build_season(season_dir: Path, root: Path) -> dict:
     leagues = _leagues(season_dir)
     if unknown := {p.suffix.upper() for p in paths} - set(leagues):
         raise ValueError(f"leagues.json does not name the league of {sorted(unknown)} in {season_dir}")
-    fingerprint = _fingerprint(paths, leagues)
+    rules = _rules(season_dir)
+    fingerprint = _fingerprint(paths, leagues, rules)
     if meta_path.exists():
         old = json.loads(meta_path.read_text())
         if old["fingerprint"] == fingerprint:
@@ -85,6 +103,7 @@ def build_season(season_dir: Path, root: Path) -> dict:
         meta_path.unlink()  # an interrupted rebuild must not look finished
 
     rows: dict[str, list[tuple]] = {name: [] for name in SEASON_TABLES}
+    rows["league_rule"].extend(rules)
     for path in paths:
         for game in EventFile.read(path).games:
             for name, new in extract(game, path.name, leagues[path.suffix.upper()]).items():

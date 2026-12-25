@@ -6,7 +6,7 @@ seasons built with another version are rebuilt.
 
 import pyarrow as pa
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 _ID = [("game_id", pa.string()), ("event_seq", pa.int16())]
 
@@ -91,5 +91,12 @@ SEASON_TABLES: dict[str, pa.Schema] = {
             ("strikes", pa.int8()),
         ]
     ),
+    "league_rule": pa.schema([("league", pa.string()), ("rule", pa.string())]),  # the RULES a league played by
     "anomaly": pa.schema([("game_id", pa.string()), ("kind", pa.string()), ("detail", pa.string())]),
+}
+
+# Rules that some leagues have in some seasons. A league has none of them unless its source says so in rules.json.
+RULES = {
+    "automatic_runner": "extra innings start with a runner on second",
+    "three_batter_minimum": "a pitcher has to face three batters or finish the inning",
 }

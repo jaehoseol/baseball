@@ -38,7 +38,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 
 - 화살표 반대편(아래 층)만 import 한다. 형제 패키지의 내부는 import 하지 않는다.
 - 패키지 사이의 계약은 **파일 포맷과 테이블 스키마** 뿐이다. 프로세스 내 전역 객체 공유는 하지 않는다.
-- `baseball.sources` 밖에는 `kbo` 라는 이름이 나오지 않는다. 리그 이름도 소스가 이벤트 파일 옆의 `leagues.json` 으로 알려 준다.
+- `baseball.sources` 밖에는 `kbo` 라는 이름이 나오지 않는다. 리그 이름도 소스가 이벤트 파일 옆의 `leagues.json` 으로, 리그의 규칙은 `rules.json` 으로 알려 준다.
 - `core`, `common`, `utils` 같은 잡동사니 패키지를 만들지 않는다.
 - 규칙은 `tests/test_architecture.py` 가 강제한다. 새 패키지는 그 파일에 규칙을 선언해야 테스트가 통과한다.
   (import-linter 는 아직 없는 모듈이 계약에 있으면 오류를 내서, 패키지를 하나씩 쌓는 지금 방식에 맞지 않아 쓰지 않는다.)
@@ -86,6 +86,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0028 교체 신호의 기준값을 두지 않는다](decisions/0028-no-signal-threshold.md)
 - [0029 PC Score 는 다음 며칠의 비용도 뺀다](decisions/0029-cost-of-the-next-days.md)
 - [0030 감독 기준점은 상황과 최근 기용을 순서대로 읽는 LSTM 이다](decisions/0030-manager-reference-model.md)
+- [0031 리그마다 다른 규칙은 소스가 알려 주고, 켜고 끌 수 있다](decisions/0031-league-rules-as-options.md)
 
 ### 스펙
 

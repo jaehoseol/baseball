@@ -4,7 +4,7 @@
 - 근거: [0002](../decisions/0002-data-scope-kbo-and-mlb.md), [0006](../decisions/0006-mlb-first-implementation-order.md)
 
 MLB 데이터는 이미 목표 포맷이므로 이 패키지는 **가져오기(fetch)와 목록 관리**만 하고 parse 는 없다.
-가져올 때 확장자별 리그 이름을 `data/events/retrosheet/leagues.json` 에 함께 쓴다.
+가져올 때 확장자별 리그 이름을 `data/events/retrosheet/leagues.json` 에, 리그별 규칙과 적용 시즌을 `rules.json` 에 함께 쓴다. ([0031](../decisions/0031-league-rules-as-options.md))
 
 ## 이벤트 파일 (https://www.retrosheet.org/game.htm)
 

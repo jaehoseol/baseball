@@ -11,7 +11,6 @@ import numpy as np
 
 TOP_RUNS = 10
 LEAD = 25  # leads are kept between -LEAD and LEAD
-AUTOMATIC_RUNNER = 2020  # since this season extra innings start with a runner on second
 
 _RUNS = f"""
 with later as (
@@ -27,7 +26,7 @@ from later group by all
 
 
 def win_tables(con: duckdb.DuckDBPyConnection, first_season: int, last_season: int) -> tuple[WinTable, WinTable]:
-    """The tables for games before and since AUTOMATIC_RUNNER, from the scoring in these seasons.
+    """The tables without and with the rule ``automatic_runner``, from the scoring in these seasons.
 
     Extra innings with a runner on second are taken from innings that got to a runner on second and nobody out,
     so they can be worked out from seasons without that rule too.

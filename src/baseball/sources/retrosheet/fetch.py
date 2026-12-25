@@ -3,6 +3,7 @@
 <data>/raw/retrosheet/     the zip files as published
 <data>/events/retrosheet/<year>/   event files, rosters, team list
 <data>/events/retrosheet/leagues.json   which league each event file extension stands for
+<data>/events/retrosheet/rules.json     which optional rules each league played by, and when
 <data>/gamelogs/gl<year>.txt
 <data>/bio/                people, teams, parks
 """
@@ -19,6 +20,9 @@ BASE = "https://www.retrosheet.org"
 
 # American, National, Federal, Negro leagues
 LEAGUES = {".EVA": "AL", ".EVN": "NL", ".EVF": "FL", ".EVR": "NGL"}
+# regular season; rule -> first and last season, null for no end. The rules are listed in baseball.warehouse.RULES.
+_MLB = {"automatic_runner": [2020, None], "three_batter_minimum": [2020, None]}
+RULES = {"AL": _MLB, "NL": _MLB}
 
 
 def _download(url: str, dest: Path, refresh: bool) -> Path:
@@ -47,6 +51,7 @@ def fetch(data: Path, years: Iterable[int], refresh: bool = False) -> None:
     root = data / "events" / "retrosheet"
     root.mkdir(parents=True, exist_ok=True)
     (root / "leagues.json").write_text(json.dumps(LEAGUES, indent=1) + "\n", encoding="utf-8")
+    (root / "rules.json").write_text(json.dumps(RULES, indent=1) + "\n", encoding="utf-8")
     for y in years:
         events = _download(f"{BASE}/events/{y}eve.zip", raw / f"{y}eve.zip", refresh)
         _extract(events, root / str(y))
