@@ -4,6 +4,7 @@ from baseball.features.asof import create_asof_records
 from baseball.features.bullpen import create_bullpen, create_usual_batters
 from baseball.features.innings import END, MAX_RUNS, STATES, load_alternatives, load_innings, run_transitions
 from baseball.features.labels import create_pitching_change_label
+from baseball.features.manager import MANAGER, create_manager_inputs, load_manager_inputs
 from baseball.features.matchup import MATCHUP, PA_OUTCOMES, create_matchups, load_matchups
 from baseball.features.player_record import (
     COUNTS,
@@ -23,6 +24,7 @@ __all__ = [
     "END",
     "FEATURES",
     "KINDS",
+    "MANAGER",
     "MATCHUP",
     "MAX_RUNS",
     "PA_OUTCOMES",
@@ -31,6 +33,7 @@ __all__ = [
     "WinTable",
     "create_asof_records",
     "create_bullpen",
+    "create_manager_inputs",
     "create_matchups",
     "create_pitcher_usage",
     "create_pitching_change_label",
@@ -39,6 +42,7 @@ __all__ = [
     "create_player_game_records",
     "load_alternatives",
     "load_innings",
+    "load_manager_inputs",
     "load_matchups",
     "record_features",
     "record_noise",

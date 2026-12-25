@@ -4,7 +4,8 @@
 
 Each row is the moment after a plate appearance: what has just happened, what the current pitcher and the average
 alternative would allow until the end of the inning, and the best three alternatives with what each would gain in
-percentage points. The first of them is PC Score. "->" marks the changes that were made.
+percentage points. The first of them is PC Score. "managers" is how likely managers were to change the pitcher in
+such a moment (ADR 0030). "->" marks the changes that were made.
 """
 
 import json
@@ -14,14 +15,16 @@ from pathlib import Path
 import numpy as np
 
 from baseball.features import (
-    MATCHUP, create_matchups, create_pitching_situation, load_alternatives, load_innings, run_transitions, win_tables,
+    MATCHUP, create_manager_inputs, create_matchups, create_pitching_situation, load_alternatives, load_innings,
+    load_manager_inputs, run_transitions, win_tables,
 )  # fmt: skip
+from baseball.learn.manager import load_manager_model, predict
 from baseball.learn.matchup import load_matchup_model
 from baseball.learn.pc_score import pc_score
 from baseball.warehouse import connect
 
 warehouse, models, game = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
-trained = json.loads((models / "matchup" / "meta.json").read_text())["last_season"]
+trained = max(json.loads((models / name / "meta.json").read_text())["last_season"] for name in ("matchup", "manager"))
 con = connect(warehouse)
 found = con.execute("select season, date, visitor, home, score_visitor, score_home from game where game_id = ?", [game]).fetchone()
 if not found:
@@ -35,6 +38,9 @@ data = load_innings(con, season, season, walk_offs=True, game=game)
 others = load_alternatives(con, data)
 tables = win_tables(con, trained - 9, trained)
 r = pc_score(load_matchup_model(models / "matchup"), run_transitions(con, trained - 9, trained), tables, data, others)
+create_manager_inputs(con)
+moments = load_manager_inputs(con, season, season, game=game)
+managers = dict(zip(moments["event_seq"], predict(load_manager_model(models / "manager"), moments)))
 names = dict(con.execute("select id, usename || ' ' || lastname from person").fetchall())
 plays = {
     row[0]: row[1:]
@@ -47,7 +53,7 @@ plays = {
 }
 print(f"{date} {visitor} {runs_visitor} - {home} {runs_home}   trained up to {trained}")
 for side, team in ((0, home), (1, visitor)):
-    print(f"\n{team} in the field\ninning outs bases lead  batter: play | runs now, alternatives | win now | PC Score | best alternatives")
+    print(f"\n{team} in the field\ninning outs bases lead  batter: play | runs now, alternatives | win now | managers | PC Score | best alternatives")
     for i in np.flatnonzero(data["batting_team"] == side):
         inning, batter, text, outs, following = plays[data["event_seq"][i]]
         state, lead = int(data["state"][i]), int(data["matchup"][i, MATCHUP.index("lead")])
@@ -57,7 +63,7 @@ for side, team in ((0, home), (1, visitor)):
         after = "end" if data["inning_over"][i] else f"{outs} out"
         print(
             f"{inning:2} {after:5} {bases} {lead:+d}  {names[batter]}: {text} | {r['runs'][i]:.2f}, {r['other_runs'][i]:.2f}"
-            f" | {100 * r['win'][i]:.0f}% | {100 * r['pc_score'][i]:+.1f} | "
+            f" | {100 * r['win'][i]:.0f}% | {100 * managers[data['event_seq'][i]]:.0f}% | {100 * r['pc_score'][i]:+.1f} | "
             + ", ".join(f"{names[others['pitcher_id'][k]]} {100 * r['each_net'][k]:+.1f}" for k in best)
         )
         if following and following != data["pitcher_id"][i]:
