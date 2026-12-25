@@ -1,0 +1,30 @@
+{
+ "warehouse": "093b0c6c9560cb05",
+ "last_season": 2026,
+ "percent": 20,
+ "rows": 3176065,
+ "inputs": [
+  "inning",
+  "inning_over",
+  "outs",
+  "on_1b",
+  "on_2b",
+  "on_3b",
+  "lead",
+  "is_starter",
+  "batters_faced",
+  "runs_allowed",
+  "reached",
+  "pitches",
+  "use_dh",
+  "change_rate",
+  "starter_batters",
+  "pitchers_per_game",
+  "usual_batters",
+  "started",
+  "rest",
+  "throws_left",
+  "bats_left",
+  "bats_both"
+ ]
+}

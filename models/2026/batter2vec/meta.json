@@ -1,0 +1,20 @@
+{
+ "kind": "batter",
+ "last_season": 2026,
+ "rows": 32772,
+ "warehouse": "093b0c6c9560cb05",
+ "features": [
+  "k",
+  "bb",
+  "hbp",
+  "single",
+  "double",
+  "triple",
+  "hr",
+  "other",
+  "pitches_per_pa",
+  "first_pitch_rate",
+  "hit_pitch_number"
+ ],
+ "latent": 8
+}

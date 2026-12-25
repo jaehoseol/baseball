@@ -1,0 +1,30 @@
+{
+ "latent": 8,
+ "last_season": 2026,
+ "rows": 15590129,
+ "warehouse": "093b0c6c9560cb05",
+ "matchup": [
+  "pitcher_left",
+  "batter_left",
+  "batter_switch",
+  "outs",
+  "on_1b",
+  "on_2b",
+  "on_3b",
+  "inning",
+  "lead",
+  "batters_faced",
+  "runs_allowed",
+  "bats_at_home"
+ ],
+ "outcomes": [
+  "k",
+  "bb",
+  "hbp",
+  "single",
+  "double",
+  "triple",
+  "hr",
+  "other"
+ ]
+}

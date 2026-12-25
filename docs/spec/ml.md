@@ -185,7 +185,7 @@ PC Score 가 1%p 이상(크기 보정 전의 값. 보정 뒤로는 0.75%p)인데
 
 ## model package
 
-지금 쓰는 모델은 git 의 `models/` 에 있다. ([0034](../decisions/0034-models-in-git.md)) `data/models` 는 학습 중인 모델을 두는 곳이다.
+모델은 git 의 `models/` 에 있다. `2026` 이 실사용, `2015` 가 시험용이다. ([0034](../decisions/0034-models-in-git.md), [0035](../decisions/0035-production-and-test-models.md)) `data/models` 는 학습 중인 모델을 두는 곳이다.
 
 학습과 서빙을 분리하는 계약이다.
 

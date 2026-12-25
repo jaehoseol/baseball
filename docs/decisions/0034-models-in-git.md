@@ -1,6 +1,6 @@
 # 0034 학습한 모델은 git 의 `models/` 에 둔다
 
-- 상태: Accepted
+- 상태: Accepted. 단, 한 벌만 둔다는 부분은 [0035](0035-production-and-test-models.md) 가 대체한다
 - 날짜: 2026-12-25
 
 ## 맥락
