@@ -104,7 +104,8 @@ def load_innings(
     ``pitcher`` (n x FEATURES), ``batters`` (n x 9 x FEATURES, in the order they are due up), ``league``,
     ``matchup`` (n x MATCHUP; hands of the pitcher, the rest as it is for the first batter), ``hands``
     (n x 9 x left, switch), ``state``, ``runs`` (that scored in the rest of the inning, whoever pitched),
-    ``usual_batters`` (how many the pitcher faces in a game like this) and keys. ``percent`` takes a sample of the games, ``game`` a single one. Home halves from the ninth on are left out unless ``walk_offs``:
+    ``usual_batters`` (how many the pitcher faces in a game like this), ``started`` (he is the
+    starter) and keys. ``percent`` takes a sample of the games, ``game`` a single one. Home halves from the ninth on are left out unless ``walk_offs``:
     their ``runs`` are cut short by the winning run, so they cannot be compared with a prediction.
     """
     con.execute(_POINTS, {"first": first_season, "last": last_season, "percent": percent, "walk_offs": walk_offs, "game": game})
@@ -121,12 +122,13 @@ def load_innings(
     joined = """from inning_point i join game g using (season, game_id) left join league_rate using (season, league)
         left join pitcher_asof p on p.season = i.season and p.game_id = i.game_id and p.person_id = i.pitcher_id
         left join person on person.id = i.pitcher_id order by i.id"""
-    out["usual_batters"] = _matrix(
+    role = _matrix(
         con,
-        """select u.batters::float from inning_point i left join usual_batters u
+        """select u.batters::float, u.started::float from inning_point i left join usual_batters u
            on u.season = i.season and u.game_id = i.game_id and u.batting_team = i.batting_team and u.pitcher_id = i.pitcher_id
            order by i.id""",
-    )[:, 0]
+    )
+    out["usual_batters"], out["started"] = role[:, 0], role[:, 1] == 1
     out["league"] = _matrix(con, f"select {rates} {joined}")
     out["pitcher"] = _matrix(con, f"select {records} {joined}")
     out["matchup"] = _matrix(con, f"select {columns.replace('(state', '(i.state')} {joined}")

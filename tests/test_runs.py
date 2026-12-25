@@ -141,13 +141,17 @@ def test_later_innings_lose_whoever_is_used_now():
     from baseball.learn.pc_score import later_runs
 
     now, later = np.array([1.0, 1.0, 1.0]), np.array([2, 2, 0])
-    current = np.array([[0.3, 0.0], [0.3, 3.0], [0.3, 3.0]])  # tired; two innings left after this one; the ninth
+    current = np.array([[0.3, 0.0, 0], [0.3, 3.0, 0], [0.3, 3.0, 1]])  # tired; two innings left after this one; the ninth
     moment = np.array([0, 0, 0, 1, 1, 1, 2, 2, 2])
-    stay, more = later_runs(now, later, current, moment, np.tile([0.4, 0.5, 0.9], 3), np.ones(9))
+    stay, more, worn = later_runs(now, later, current, moment, np.tile([0.4, 0.5, 0.9], 3), np.ones(9))
     assert stay == pytest.approx([0.9, 0.6, 0])
     assert more[:3] == pytest.approx([0.5, 0.4, 0])  # the worst has to fill in for the one used now
     assert more[3:6] == pytest.approx([0.8, 0.7, 0.3])  # and the current pitcher's two innings are lost
     assert more[6:] == pytest.approx([0, 0, 0])
+    # tomorrow: innings used today times how much better than the worst; the two best pitch either way at first
+    assert worn[:3] == pytest.approx([0, 0, 0])
+    assert worn[3:6] == pytest.approx([0.9, 0.9, 0.9])  # the starter would have spared both
+    assert worn[6:] == pytest.approx([0.5 - 0.6, 0.4 - 0.6, 0 - 0.6])  # a change spares the good reliever in the game
 
 
 def test_pc_score_prefers_the_better_pitcher(con):

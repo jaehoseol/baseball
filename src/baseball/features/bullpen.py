@@ -48,7 +48,7 @@ with thrown as (
 ), role as (
   select season + 1 as season, started, avg(batters) as batters from appearance group by all
 )
-select a.season, a.game_id, a.batting_team, a.pitcher_id, coalesce(
+select a.season, a.game_id, a.batting_team, a.pitcher_id, a.started, coalesce(
     avg(a.batters) over (partition by a.pitcher_id, a.started order by a.date, a.number rows between 10 preceding and 1 preceding),
     role.batters, case when a.started then 25 else 5 end) as batters
 from appearance a left join role on role.season = a.season and role.started = a.started
@@ -56,7 +56,7 @@ from appearance a left join role on role.season = a.season and role.started = a.
 
 
 def create_usual_batters(con: duckdb.DuckDBPyConnection) -> None:
-    """Create ``usual_batters(season, game_id, batting_team, pitcher_id, batters)`` for who did pitch in a game.
+    """Create ``usual_batters(season, game_id, batting_team, pitcher_id, started, batters)`` for who did pitch in a game.
 
     How many he faced on average in his last ten starts, or in his last ten games in relief if he relieves in
     this one. Without any, the average of starters or relievers in the season before.

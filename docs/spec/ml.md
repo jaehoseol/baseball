@@ -30,7 +30,8 @@
    ([0023](../decisions/0023-available-relievers.md)) 비용(5번)을 뺀 가장 좋은 대안과 비교한다. ([0027](../decisions/0027-compare-with-the-best-alternative.md))
 4. 승리 확률로 변환: 구현됨. ([0025](../decisions/0025-win-probability-table.md)) `baseball.features.win_tables`.
 5. 불펜을 일찍 쓰는 비용: 구현됨. ([0026](../decisions/0026-cost-of-using-the-bullpen.md))
-   1~5를 이은 것이 `baseball.learn.pc_score.pc_score` 다.
+6. 다음 며칠의 비용: 구현됨. ([0029](../decisions/0029-cost-of-the-next-days.md))
+   1~6을 이은 것이 `baseball.learn.pc_score.pc_score` 다.
 
 ### 실제 결과로 검증 (2026-12-24)
 
@@ -62,7 +63,7 @@
 
 ### 교체 신호의 기준값 (2026-12-24)
 
-기준값은 두지 않기로 했다. ([0028](../decisions/0028-no-signal-threshold.md)) 아래는 그 근거가 된 비교다.
+기준값은 두지 않기로 했다. ([0028](../decisions/0028-no-signal-threshold.md)) 아래는 그 근거가 된 비교로, 다음 며칠의 비용을 넣기 전의 값이다.
 
 PC Score 가 기준을 넘는 순간마다 바꿨을 때의 승리 확률 이득의 합(100시점당 %p, 뒤 이닝의 예측 비용을 뺌, `scripts/check_outcomes.py`).
 시점마다 따로 더한 값이라 기준끼리 비교하는 데만 쓴다. 괄호는 95% 구간이다.
@@ -82,7 +83,7 @@ PC Score 가 기준을 넘는 순간마다 바꿨을 때의 승리 확률 이득
 
 ### 내일 경기의 비용 (2026-12-24)
 
-아직 PC Score 에 없다. 대안 투수([0023](../decisions/0023-available-relievers.md))가 던진 뒤 나흘 동안 얼마나 덜 던지는지 쟀다
+PC Score 에 넣었다. ([0029](../decisions/0029-cost-of-the-next-days.md)) 대안 투수([0023](../decisions/0023-available-relievers.md))가 던진 뒤 나흘 동안 얼마나 덜 던지는지 쟀다
 (`scripts/check_rest.py`, 5~8월).
 
 | | 2011~2015 | 2016~2025 |

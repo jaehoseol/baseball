@@ -84,6 +84,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0026 PC Score 는 불펜을 일찍 쓰는 비용을 뺀다](decisions/0026-cost-of-using-the-bullpen.md)
 - [0027 PC Score 는 비용을 뺀 가장 좋은 대안과 비교](decisions/0027-compare-with-the-best-alternative.md)
 - [0028 교체 신호의 기준값을 두지 않는다](decisions/0028-no-signal-threshold.md)
+- [0029 PC Score 는 다음 며칠의 비용도 뺀다](decisions/0029-cost-of-the-next-days.md)
 
 ### 스펙
 

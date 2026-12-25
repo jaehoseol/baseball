@@ -63,6 +63,7 @@ def season_moments(season):
     chosen = {k: np.full(len(use), np.nan) for k in ("runs", "win", "cost")}
     for k in chosen:
         chosen[k][others["moment"][came_in]] = r[f"each_{k}"][came_in]
+    chosen["cost"][others["moment"][came_in]] += r["each_tomorrow"][came_in]
     base, wins = average[use], r["wins"]
     return {
         "inning": data["matchup"][use][:, MATCHUP.index("inning")], "lead": data["matchup"][use][:, MATCHUP.index("lead")],
@@ -115,7 +116,7 @@ for i in range(1, 10):
     print(f"  {i}  " + "  ".join(f"{100 * x:5.1f}" for x in shares))
 
 # What following a threshold would be worth: within each band of PC Score the gain is what happened after changes, less
-# the predicted cost in later innings, minus what happened without. Moments are counted one by one, as if a change
+# the predicted costs in later innings and days, minus what happened without. Moments are counted one by one, as if a change
 # now left the next ones as they are, so only the comparison of thresholds means something.
 thresholds = np.array([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.25, 1.5, 2, 2.5, 3])
 band = np.digitize(100 * pc, thresholds) - 1
