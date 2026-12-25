@@ -23,7 +23,7 @@ from baseball.learn.pc_score import pc_score
 from baseball.learn.runs import TOP
 from baseball.warehouse import connect
 
-HIGH, SELDOM = 0.01, 0.1  # PC Score at least one point, managers change at most one time in ten
+HIGH, SELDOM = 0.0075, 0.1  # PC Score at least 0.75 points (1 before the correction of ADR 0032), managers change at most one time in ten
 
 
 def collect(warehouse, models, first, last, percent):

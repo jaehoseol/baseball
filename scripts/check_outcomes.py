@@ -100,8 +100,9 @@ known = changed & ~np.isnan(d["new_runs"])
 for unit in ("runs", "win"):
     fit(f"{unit}, pitcher who stayed", [d[f"now_{unit}"]], d[unit], ~changed)
     fit(f"{unit}, pitcher who came in", [d[f"new_{unit}"]], d[unit], known)
-print("\nwin probability on: changed, prediction for the current pitcher, changed x PC Score (1 = right)")
-fit("", [changed, d["now_win"], changed * pc], d["win"], np.ones(len(pc), dtype=bool))
+print("\nwin probability on: prediction for the current pitcher, predicted gain of whoever came in (REAL_SHARE in pc_score)")
+gain = np.where(changed, d["new_win"] - d["now_win"], 0)  # not PC Score: that is about the best one, who seldom came in
+fit("", [d["now_win"], gain], d["win"], ~np.isnan(gain))
 print("\ntenths of PC Score, points: PC Score; win probability against the average when kept, changed; difference")
 order = np.argsort(pc)
 cuts = np.searchsorted(np.cumsum(weight[order]) / weight.sum(), np.arange(1, 10) / 10)

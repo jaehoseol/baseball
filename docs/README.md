@@ -87,6 +87,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0029 PC Score 는 다음 며칠의 비용도 뺀다](decisions/0029-cost-of-the-next-days.md)
 - [0030 감독 기준점은 상황과 최근 기용을 순서대로 읽는 LSTM 이다](decisions/0030-manager-reference-model.md)
 - [0031 리그마다 다른 규칙은 소스가 알려 주고, 켜고 끌 수 있다](decisions/0031-league-rules-as-options.md)
+- [0032 두 투수의 예측 차이는 0.75배로 줄인다](decisions/0032-scale-predicted-differences.md)
 
 ### 스펙
 

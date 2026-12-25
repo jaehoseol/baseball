@@ -10,6 +10,7 @@ from baseball.learn.runs import TOP, replace_pitcher, run_distribution
 
 
 BATTERS_PER_INNING = 4.3
+REAL_SHARE = 0.75  # of a predicted difference between two pitchers; 2011-2015, scripts/check_outcomes.py (ADR 0032)
 MINIMUM_BATTERS = 3  # under the rule three_batter_minimum
 LOST_LATER = 0.40  # innings a reliever pitches less in the next four days per inning today; 2011-2015, scripts/check_rest.py
 
@@ -77,7 +78,7 @@ def pc_score(
     One value per alternative: ``each_runs`` and ``each_win`` until the end of the inning; ``each_later``, how many
     more runs are allowed after it because he is used now and the current pitcher is gone; ``each_cost``, the chance
     to win lost by that; ``each_tomorrow``, the chance to win lost in the next days because the bullpen is used more;
-    ``each_net`` = each_win - each_cost - each_tomorrow - win.
+    ``each_net`` = REAL_SHARE x (each_win - each_cost - each_tomorrow - win); the parts themselves are not corrected.
     One value per moment: ``runs`` and ``win`` of the current pitcher; ``other_runs`` and ``other_win`` averaged over
     the alternatives; ``pc_score``, the highest each_net (nan without an alternative or if ``allowed``, see ``may_change``, is false), and
     ``average_net``, their average; ``later_runs`` if nobody changes; ``wins``, the chance to win after 0, 1, ... runs allowed.
@@ -117,7 +118,7 @@ def pc_score(
     out["each_cost"] = extra * run_value[moment]
     tomorrow_run = float(tables[0].at(1, 0, 1) - tables[0].at(1, 0, -1)) / 2  # what a run is worth when a game starts
     out["each_tomorrow"] = LOST_LATER * worn * tomorrow_run
-    out["each_net"] = out["each_win"] - out["each_cost"] - out["each_tomorrow"] - out["win"][moment]
+    out["each_net"] = REAL_SHARE * (out["each_win"] - out["each_cost"] - out["each_tomorrow"] - out["win"][moment])
     out["average_net"] = np.bincount(moment, out["each_net"], minlength=len(now)) / count
     out["allowed"] = may_change(innings)
     best = np.full(len(now), -np.inf)

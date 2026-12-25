@@ -31,7 +31,8 @@
 4. 승리 확률로 변환: 구현됨. ([0025](../decisions/0025-win-probability-table.md)) `baseball.features.win_tables`.
 5. 불펜을 일찍 쓰는 비용: 구현됨. ([0026](../decisions/0026-cost-of-using-the-bullpen.md))
 6. 다음 며칠의 비용: 구현됨. ([0029](../decisions/0029-cost-of-the-next-days.md))
-   1~6을 이은 것이 `baseball.learn.pc_score.pc_score` 다.
+7. 크기 보정: 구현됨. 두 투수의 예측 차이를 0.75배로 줄인다. ([0032](../decisions/0032-scale-predicted-differences.md))
+   1~7을 이은 것이 `baseball.learn.pc_score.pc_score` 다.
 
 ### 실제 결과로 검증 (2026-12-24)
 
@@ -153,7 +154,7 @@ log loss, 낮을수록 좋다. 항상 평균 비율로 답하면 0.2803. 신경�
 
 ### PC Score 와 엇갈리는 순간 (2026-12-25)
 
-PC Score 가 1%p 이상인데 감독 기준점은 10% 미만인 순간이다(`scripts/check_disagreement.py`).
+PC Score 가 1%p 이상(크기 보정 전의 값. 보정 뒤로는 0.75%p)인데 감독 기준점은 10% 미만인 순간이다(`scripts/check_disagreement.py`).
 2016~2026년은 2015년까지, 2011~2015년은 2010년까지 학습한 모델로 봤다.
 
 | | 2011~2015 (경기의 80%) | 2016~2026 (경기의 40%) |
