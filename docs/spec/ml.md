@@ -101,7 +101,7 @@ PC Score 에 넣었다. ([0029](../decisions/0029-cost-of-the-next-days.md)) 대
 
 ### 한 경기에 적용 (2026-12-24)
 
-`python scripts/show_game.py data/warehouse data/models NYN201804160` 은 한 경기를 타석별로 보여 준다(그 시즌보다 앞까지만 학습한 모델이 필요하다. 약 1분).
+`python scripts/show_game.py data/warehouse models/2015 NYN201804160` 은 한 경기를 타석별로 보여 준다(그 시즌보다 앞까지만 학습한 모델이 필요하다. 약 1분).
 2018-04-16 워싱턴 8 - 6 메츠에서 드러난 점:
 
 - 처음에는 1회부터 마무리 투수를 가장 좋은 대안으로 꼽았다. 비용을 넣은 뒤([0026](../decisions/0026-cost-of-using-the-bullpen.md))
@@ -184,6 +184,8 @@ PC Score 가 1%p 이상(크기 보정 전의 값. 보정 뒤로는 0.75%p)인데
 - 추천 투수가 어제 던진 비율은 35%로 전체 순간(33%)과 비슷하다. 엇갈리는 주된 이유가 아니다.
 
 ## model package
+
+지금 쓰는 모델은 git 의 `models/` 에 있다. ([0034](../decisions/0034-models-in-git.md)) `data/models` 는 학습 중인 모델을 두는 곳이다.
 
 학습과 서빙을 분리하는 계약이다.
 

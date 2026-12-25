@@ -1,0 +1,20 @@
+{
+ "kind": "pitcher",
+ "last_season": 2015,
+ "rows": 25175,
+ "warehouse": "52422c1a6fef945a",
+ "features": [
+  "k",
+  "bb",
+  "hbp",
+  "single",
+  "double",
+  "triple",
+  "hr",
+  "other",
+  "pitches_per_pa",
+  "first_pitch_rate",
+  "hit_pitch_number"
+ ],
+ "latent": 8
+}

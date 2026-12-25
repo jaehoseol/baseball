@@ -89,6 +89,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0031 리그마다 다른 규칙은 소스가 알려 주고, 켜고 끌 수 있다](decisions/0031-league-rules-as-options.md)
 - [0032 두 투수의 예측 차이는 0.75배로 줄인다](decisions/0032-scale-predicted-differences.md)
 - [0033 던질 수 있을 가능성이 절반이 안 되는 투수는 대안에서 뺀다](decisions/0033-pitchers-who-need-rest.md)
+- [0034 학습한 모델은 git 의 `models/` 에 둔다](decisions/0034-models-in-git.md)
 
 ### 스펙
 
