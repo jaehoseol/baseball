@@ -149,20 +149,26 @@ def test_chain_adds_up_the_plate_appearances():
 
 def test_later_innings_lose_whoever_is_used_now():
     pytest.importorskip("torch")
-    from baseball.learn.pc_score import later_runs
+    from baseball.learn.pc_score import LATER_QUALITY, later_runs
 
-    now, later = np.array([1.0, 1.0, 1.0]), np.array([2, 2, 0])
-    current = np.array([[0.3, 0.0, 0], [0.3, 3.0, 0], [0.3, 3.0, 1]])  # tired; two innings left after this one; the ninth
-    moment = np.array([0, 0, 0, 1, 1, 1, 2, 2, 2])
-    stay, more, worn = later_runs(now, later, current, moment, np.tile([0.4, 0.5, 0.9], 3), np.ones(9))
-    assert stay == pytest.approx([0.9, 0.6, 0])
-    assert more[:3] == pytest.approx([0.5, 0.4, 0])  # the worst has to fill in for the one used now
-    assert more[3:6] == pytest.approx([0.8, 0.7, 0.3])  # and the current pitcher's two innings are lost
-    assert more[6:] == pytest.approx([0, 0, 0])
-    # tomorrow: innings used today times how much better than the worst; the two best pitch either way at first
-    assert worn[:3] == pytest.approx([0, 0, 0])
-    assert worn[3:6] == pytest.approx([0.9, 0.9, 0.9])  # the starter would have spared both
-    assert worn[6:] == pytest.approx([0.5 - 0.6, 0.4 - 0.6, 0 - 0.6])  # a change spares the good reliever in the game
+    a, b = LATER_QUALITY
+    # an early exit of a good starter, of a bad one, a tired starter, the ninth with a reliever pitching
+    now, later = np.array([1.0, 1.0, 1.0, 1.0]), np.array([8, 8, 2, 0])
+    current = np.array([[0.4, 6.0, 0], [0.8, 6.0, 0], [0.4, 0.0, 0], [0.3, 3.0, 1]])
+    moment, quality = np.repeat(range(4), 3), np.array([0.4, 0.5, 0.9])
+    stay, more, worn = later_runs(now, later, current, moment, np.tile(quality, 4), np.ones(12), np.zeros(4))
+    mean, sd = quality.mean(), quality.std()
+    three, two, all_eight = (np.clip(mean + sd * (a + b * np.log(x)), 0.4, 0.9) for x in (3, 2, 8))
+    assert stay == pytest.approx([5 * 0.4 + 3 * three, 8 * all_eight, 2 * two, 0])
+    assert 5 * 0.8 + 3 * three > 8 * all_eight  # so the bad one would be replaced after the inning
+    without = np.array([[0.5, 0.9], [0.4, 0.9], [0.4, 0.5]])  # whoever pitches now is not there later
+    eight = np.clip(without.mean(1) + without.std(1) * (a + b * np.log(8)), 0.4, 0.9)
+    assert more[:3] == pytest.approx(8 * eight - stay[0])
+    assert more[3:6] == pytest.approx(8 * (eight - all_eight))  # which leaves only what the new one is missed for
+    assert more[9:] == pytest.approx([0, 0, 0])
+    # tomorrow: innings used today times how much better than the worst
+    assert worn[:3] == pytest.approx(8 * (0.9 - eight) + 0.9 - quality - 3 * (0.9 - three))
+    assert worn[9:] == pytest.approx([0.5 - 0.6, 0.4 - 0.6, 0 - 0.6])  # a change spares the good reliever in the game
 
 
 def test_pc_score_prefers_the_better_pitcher(con):

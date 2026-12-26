@@ -29,7 +29,7 @@
 3. 두 투수의 비교: 대안 투수의 목록(`create_bullpen`, `load_alternatives`)과 각자의 예상 실점(`replace_pitcher`)까지 구현됨.
    ([0023](../decisions/0023-available-relievers.md)) 쉬어야 할 투수는 뺀다. ([0033](../decisions/0033-pitchers-who-need-rest.md)) 비용(5번)을 뺀 가장 좋은 대안과 비교한다. ([0027](../decisions/0027-compare-with-the-best-alternative.md))
 4. 승리 확률로 변환: 구현됨. ([0025](../decisions/0025-win-probability-table.md)) `baseball.features.win_tables`.
-5. 불펜을 일찍 쓰는 비용: 구현됨. ([0026](../decisions/0026-cost-of-using-the-bullpen.md))
+5. 불펜을 일찍 쓰는 비용: 구현됨. ([0026](../decisions/0026-cost-of-using-the-bullpen.md), 뒤 이닝을 누가 맡는지와 다음 이닝에 바꾸는 경우는 [0037](../decisions/0037-who-covers-the-later-innings.md))
 6. 다음 며칠의 비용: 구현됨. ([0029](../decisions/0029-cost-of-the-next-days.md))
 7. 크기 보정: 구현됨. 두 투수의 예측 차이를 0.75배로 줄인다. ([0032](../decisions/0032-scale-predicted-differences.md))
    1~7을 이은 것이 `baseball.learn.pc_score.pc_score` 다.

@@ -1,6 +1,6 @@
 # 0026 PC Score 는 불펜을 일찍 쓰는 비용을 뺀다
 
-- 상태: Accepted. 단, 평균을 쓴다는 부분은 [0027](0027-compare-with-the-best-alternative.md) 이 대체한다
+- 상태: Accepted. 단, 평균을 쓴다는 부분은 [0027](0027-compare-with-the-best-alternative.md), 뒤 이닝을 누가 맡는지는 [0037](0037-who-covers-the-later-innings.md) 이 대체한다
 - 날짜: 2026-12-24
 
 ## 맥락
