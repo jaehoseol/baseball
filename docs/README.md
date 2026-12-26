@@ -91,6 +91,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0033 던질 수 있을 가능성이 절반이 안 되는 투수는 대안에서 뺀다](decisions/0033-pitchers-who-need-rest.md)
 - [0034 학습한 모델은 git 의 `models/` 에 둔다](decisions/0034-models-in-git.md)
 - [0035 실사용 모델은 가진 시즌을 모두 배우고, 시험용 모델을 따로 둔다](decisions/0035-production-and-test-models.md)
+- [0036 투구 수는 타석 결과 예측에 넣지 않는다](decisions/0036-no-pitch-count.md)
 
 ### 스펙
 
