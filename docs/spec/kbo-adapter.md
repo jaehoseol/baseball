@@ -12,6 +12,18 @@
 >
 > 아래의 "사이트 응답에서 확인한 것"은 이 규정을 확인하기 전에 시험한 결과다.
 
+## 출처 후보 (2026-12-26 조사, 미정)
+
+웹 검색 결과의 요약만 읽었다. 이 환경에서는 원문 페이지가 열리지 않아 약관 전문은 확인하지 못했다.
+
+| 후보 | 확인한 것 | 문제 |
+|---|---|---|
+| Sportradar Global Baseball API | KBO 시즌에 투구 단위 중계가 있다고 [문서](https://developer.sportradar.com/baseball/docs/global-baseball-ig-overview)에 적혀 있다. 무료 체험이 있다 | 체험은 비상업적 내부 평가용이다. 가격, 과거 시즌의 시작, 모델 학습 허용 여부는 모른다. 2024년 KBO 예시 응답에는 중계가 없다고 되어 있다 |
+| Sports2i(공식 기록 업체), Statiz | 도움을 받아 자료를 얻었다는 [칼럼](https://www.starnewskorea.com/sports/2026/12/20/2026121620251267678)이 있다 | 공개된 신청 절차나 가격을 찾지 못했다 |
+| 네이버 스포츠 | [연구 논문](https://arxiv.org/abs/2407.15779)이 2021~2024년 자료를 모아 썼다 | 약관이 허락 없는 자동 수집을 금지한다고 [보도](https://www.newsis.com/view/NISX20260831_0003769836)됐다 |
+| 개인이 올린 모음([Hugging Face](https://huggingface.co/datasets/slothman3878/kbo_playbyplay) 등) | 투구 단위 자료가 있다 | 출처와 라이선스를 확인하지 못했다. 원 출처가 수집을 금지했다면 받아 쓰는 것도 같은 문제가 있다 |
+| 공공데이터포털 | 뉴스 메타데이터뿐이다 | 경기 기록이 아니다 |
+
 KBO 에 대한 지식은 `baseball.sources.kbo` 아래 `collect` 와 `parse` 두 하위 패키지에만 둔다.
 
 ## baseball.sources.kbo.collect
