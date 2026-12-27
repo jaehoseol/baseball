@@ -97,6 +97,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 ### 스펙
 
 - [event-file](spec/event-file.md) 이벤트 파일 서브셋과 KBO 확장
+- [game-tables](spec/game-tables.md) 경기 데이터 입력 양식(CSV 5개)과 예시
 - [ids](spec/ids.md) person_id, game_id, franchise / team_season
 - [schema](spec/schema.md) 웨어하우스 테이블, 빌드, 검증 결과
 - [state-engine](spec/state-engine.md) 상태 엔진 규칙, Game Log 대조 결과
