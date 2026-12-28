@@ -103,6 +103,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [state-engine](spec/state-engine.md) 상태 엔진 규칙, Game Log 대조 결과
 - [sources-retrosheet](spec/sources-retrosheet.md) MLB Retrosheet 가져오기, 파일 위치·규칙·제약
 - [kbo-adapter](spec/kbo-adapter.md) raw 저장소, 작업 상태 큐, 파서 검증
+- [predict](spec/predict.md) 예측 모듈의 입력·출력·준비 자료 (설계 초안)
 - [ml](spec/ml.md) Player2Vec, PC Score 라벨, model package
 
 ## 용어
