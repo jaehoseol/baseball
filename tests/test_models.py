@@ -9,7 +9,8 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from baseball.features import FEATURES, MANAGER, MATCHUP, PA_OUTCOMES  # noqa: E402
-from baseball.learn import manager, matchup, player2vec  # noqa: E402
+from baseball.learn import manager  # noqa: E402
+from baseball.model import matchup, player2vec  # noqa: E402
 
 SETS = sorted(p for p in (Path(__file__).parent.parent / "models").iterdir() if p.is_dir())
 

@@ -1,4 +1,4 @@
-"""Who covers the innings after the starter? Behind LATER_QUALITY in baseball.learn.pc_score (ADR 0037). About 20 seconds.
+"""Who covers the innings after the starter? Behind LATER_QUALITY in baseball.model.pc_score (ADR 0037). About 20 seconds.
 
     python scripts/check_later_innings.py WAREHOUSE FIRST_SEASON LAST_SEASON
 
@@ -12,7 +12,7 @@ import sys
 import numpy as np
 
 from baseball.features import create_asof_records, create_bullpen
-from baseball.learn.pc_score import LATER_QUALITY
+from baseball.model.pc_score import LATER_QUALITY
 from baseball.warehouse import connect
 
 first, last = int(sys.argv[2]), int(sys.argv[3])

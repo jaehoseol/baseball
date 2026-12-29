@@ -18,9 +18,9 @@ from baseball.features import (
     run_transitions, win_tables,
 )  # fmt: skip
 from baseball.learn.manager import load_manager_model, predict
-from baseball.learn.matchup import load_matchup_model
-from baseball.learn.pc_score import pc_score
-from baseball.learn.runs import TOP
+from baseball.model.matchup import load_matchup_model
+from baseball.model.pc_score import pc_score
+from baseball.model.runs import TOP
 from baseball.warehouse import connect
 
 HIGH, SELDOM = 0.0075, 0.1  # PC Score at least 0.75 points (1 before the correction of ADR 0032), managers change at most one time in ten

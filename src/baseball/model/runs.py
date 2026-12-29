@@ -9,8 +9,8 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from baseball.features import END, MATCHUP, MAX_RUNS, PA_OUTCOMES, STATES
-from baseball.learn.matchup import Matchup, formula
+from baseball.features import END, MATCHUP, MAX_RUNS, STATES
+from baseball.model.matchup import Matchup, formula
 
 TOP = 10  # "10 runs or more"
 BATTERS = 18  # after two rounds through the lineup an inning counts as over

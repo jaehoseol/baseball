@@ -6,8 +6,9 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from baseball.features import FEATURES, MATCHUP, PA_OUTCOMES  # noqa: E402
-from baseball.learn.matchup import fit, formula, load_matchup_model, predict, save  # noqa: E402
-from baseball.learn.player2vec import Player2Vec  # noqa: E402
+from baseball.learn.matchup import fit, save  # noqa: E402
+from baseball.model.matchup import formula, load_matchup_model, predict  # noqa: E402
+from baseball.model.player2vec import Player2Vec  # noqa: E402
 
 RATES = np.array([0.2, 0.1, 0.01, 0.15, 0.05, 0.01, 0.03, 0.45], dtype="float32")
 

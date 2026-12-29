@@ -13,7 +13,8 @@ import numpy as np
 import torch
 
 from baseball.features import COUNTS, FEATURES, KINDS, create_player_game_records, record_features, record_noise
-from baseball.learn.player2vec import LATENT, fit, season_records
+from baseball.learn.player2vec import fit, season_records
+from baseball.model.player2vec import LATENT
 from baseball.warehouse import connect
 
 

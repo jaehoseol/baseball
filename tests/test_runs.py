@@ -116,9 +116,9 @@ def test_rules_are_those_of_the_league_unless_turned_on_or_off(con):
 
 def test_chain_adds_up_the_plate_appearances():
     torch = pytest.importorskip("torch")
-    from baseball.learn.matchup import Matchup
-    from baseball.learn.player2vec import Player2Vec
-    from baseball.learn.runs import run_distribution
+    from baseball.model.matchup import Matchup
+    from baseball.model.player2vec import Player2Vec
+    from baseball.model.runs import run_distribution
 
     # a game with two outcomes: a home run (one run, runners stay as they are) or an out
     moves = np.zeros((STATES, len(PA_OUTCOMES) + 1, STATES + 1, MAX_RUNS + 1))
@@ -149,7 +149,7 @@ def test_chain_adds_up_the_plate_appearances():
 
 def test_later_innings_lose_whoever_is_used_now():
     pytest.importorskip("torch")
-    from baseball.learn.pc_score import LATER_QUALITY, later_runs
+    from baseball.model.pc_score import LATER_QUALITY, later_runs
 
     a, b = LATER_QUALITY
     # an early exit of a good starter, of a bad one, a tired starter, the ninth with a reliever pitching
@@ -174,9 +174,9 @@ def test_later_innings_lose_whoever_is_used_now():
 def test_pc_score_prefers_the_better_pitcher(con):
     torch = pytest.importorskip("torch")
     from baseball.features import WinTable
-    from baseball.learn.matchup import Matchup
-    from baseball.learn.pc_score import pc_score
-    from baseball.learn.player2vec import Player2Vec
+    from baseball.model.matchup import Matchup
+    from baseball.model.pc_score import pc_score
+    from baseball.model.player2vec import Player2Vec
 
     moves = np.zeros((STATES, len(PA_OUTCOMES) + 1, STATES + 1, MAX_RUNS + 1))
     for s in range(STATES):
@@ -199,3 +199,42 @@ def test_pc_score_prefers_the_better_pitcher(con):
     data["three_batter_minimum"] = np.ones(3, dtype=bool)
     ruled = pc_score(Matchup(Player2Vec(), Player2Vec()).eval(), moves, (WinTable(scoring, scoring),) * 2, data, others)
     assert (np.isnan(ruled["pc_score"]) >= ~ruled["allowed"]).all() and not ruled["allowed"].all()
+
+
+def test_pc_score_of_a_moment_does_not_depend_on_the_others(con):
+    torch = pytest.importorskip("torch")
+    from baseball.features import WinTable
+    from baseball.model.matchup import Matchup
+    from baseball.model.pc_score import pc_score, runs_per_inning
+    from baseball.model.player2vec import Player2Vec
+
+    rng = np.random.default_rng(0)
+    data = load_innings(con, 2001, 2001, walk_offs=True, rules={"three_batter_minimum": False})
+    data = {k: v[:3].copy() for k, v in data.items()}
+    for name in ("game_id", "batting_team", "pitcher_id", "pitcher", "league"):  # one game and pitcher
+        data[name][:] = data[name][0]
+    data["matchup"][:, MATCHUP.index("bats_at_home")] = 0
+    batters = np.tile(data["pitcher"][0], (9, 1)) * rng.uniform(0.7, 1.3, (9, 1)).astype("float32")
+    pinch = batters.copy()
+    pinch[4, HR] *= 3
+    data["batters"] = np.stack([batters, np.roll(batters, -3, axis=0), pinch])
+    data["hands"][:] = 0
+    moves = np.zeros((STATES, len(PA_OUTCOMES) + 1, STATES + 1, MAX_RUNS + 1))
+    for state in range(STATES):  # a home run or an out
+        moves[state, :-1, state + 8 if state < 16 else END, 0] = 1
+        moves[state, HR] = 0
+        moves[state, HR, state, 1] = 1
+    others = {"moment": np.arange(3), "pitcher": data["pitcher"] * np.float32(0.8), "pitcher_left": np.zeros(3),
+              "usual_batters": np.full(3, 4.0), "pitcher_id": np.array(["new"] * 3)}  # fmt: skip
+    torch.manual_seed(0)
+    model = Matchup(Player2Vec(), Player2Vec()).eval()
+    ahead = runs_per_inning(model, moves, data, others["moment"], others["pitcher"], others["pitcher_left"])
+    assert ahead[0] == pytest.approx(ahead[1])  # the same nine, another one due up
+    assert abs(ahead[2] - ahead[0]) > 1e-4  # a pinch hitter
+    tables = (WinTable(*[np.tile(np.r_[0.7, 0.3, np.zeros(9)], (2, 1))] * 2),) * 2
+    together = pc_score(model, moves, tables, data, others)
+    for i in range(3):
+        one = {k: v[[i]] for k, v in others.items()} | {"moment": np.array([0])}
+        alone = pc_score(model, moves, tables, {k: v[[i]] for k, v in data.items()}, one)
+        for name in ("pc_score", "later_runs", "each_later", "each_tomorrow"):
+            assert alone[name][0] == pytest.approx(together[name][i], abs=1e-6), name

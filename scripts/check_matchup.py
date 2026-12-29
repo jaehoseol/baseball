@@ -11,7 +11,7 @@ import numpy as np
 import torch
 
 from baseball.features import PA_OUTCOMES, create_matchups, load_matchups
-from baseball.learn.matchup import INPUTS, formula, load_matchup_model, predict
+from baseball.model.matchup import INPUTS, formula, load_matchup_model, predict
 from baseball.warehouse import connect
 
 warehouse, models, first, last = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])

@@ -1,7 +1,7 @@
 # 예측 모듈 (`baseball.predict`)
 
-- 상태: **Draft** — 설계 초안. 확정 전이고 구현되지 않았다
-- 근거: [0019](../decisions/0019-pc-score-is-the-benefit-of-a-change.md), [0028](../decisions/0028-no-signal-threshold.md), [0030](../decisions/0030-manager-reference-model.md), [0035](../decisions/0035-production-and-test-models.md)
+- 상태: **Draft** — 설계는 확정([0039](../decisions/0039-predict-one-situation.md)), 구현 중
+- 근거: [0039](../decisions/0039-predict-one-situation.md), [0019](../decisions/0019-pc-score-is-the-benefit-of-a-change.md), [0028](../decisions/0028-no-signal-threshold.md), [0030](../decisions/0030-manager-reference-model.md), [0035](../decisions/0035-production-and-test-models.md)
 
 한 순간의 상황을 받아 PC Score 를 돌려준다. 학습하지 않고, 리그를 모른다.
 
@@ -82,25 +82,14 @@ B 에서 넣는 항목:
 
 한 순간만 주면 평균으로 답하는 것보다 나쁘다. 틀린 숫자를 보이느니 비워 둔다.
 
-## 먼저 고칠 것: 뒤 이닝의 실점 계산
-
-`runs_per_inning` 은 투수마다 "뒤 이닝에 줄 점수"를 한 경기에 한 번만 계산해 돌려쓴다. 이때 **함께 넣은 시점 중 첫 시점의 타순**을 쓴다.
-그래서 같은 순간이라도 무엇과 함께 계산하느냐에 따라 점수가 달라진다. 한 시점만 넣는 예측에서는 지금까지 시험한 값과 다른 값이 나온다.
-
-2018년 경기 1%(1,861시점)에서 지금 방식과 시점마다 따로 계산한 값의 차이: 평균 0.14%p, 95%가 0.54%p 이하, 최대 2.83%p. 가장 좋은 대안이 같은 비율 78%.
-
-고치는 방법: 뒤 이닝에 누가 먼저 칠지 모르므로 9명이 각각 먼저 치는 경우의 평균을 쓴다. 그 시점의 라인업으로 시점마다 계산한다.
-고친 뒤 `LATER_QUALITY` 와 `REAL_SHARE` 를 다시 재고([0037](../decisions/0037-who-covers-the-later-innings.md), [0032](../decisions/0032-scale-predicted-differences.md)), 검증 숫자도 다시 낸다.
-
 ## 패키지
 
-지금 PC Score 의 계산과 신경망의 정의는 `baseball.learn` 에 있는데, 규칙상 `predict` 는 `learn` 을 쓸 수 없다.
-학습과 예측이 함께 쓰는 부분(신경망 정의와 불러오기, 예상 실점, PC Score)을 `baseball.model` 로 옮기고 둘 다 그것을 쓴다. `learn` 에는 학습만 남는다.
+학습과 예측이 함께 쓰는 부분(신경망 정의와 불러오기, 예상 실점, PC Score)은 `baseball.model` 에 있다. `learn` 에는 학습만 있고, `predict` 는 `learn` 을 쓰지 않는다.
 
 ## 순서
 
-1. 뒤 이닝의 실점 계산을 고치고 다시 검증
-2. `baseball.model` 분리
+1. ~~뒤 이닝의 실점 계산을 고치고 다시 검증~~ ([0038](../decisions/0038-later-innings-any-leadoff.md))
+2. ~~`baseball.model` 분리~~
 3. 준비 자료
 4. 입력 B
 5. 시험: 지난 경기의 모든 순간을 B 로 넣어 지금의 일괄 계산과 같은 값이 나오는지 본다

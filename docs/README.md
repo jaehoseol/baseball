@@ -18,6 +18,7 @@ KBO 에 대한 지식은 KBO 어댑터 두 패키지 안에만 둔다.
 | `baseball.retro` | 이벤트 파일 reader/writer/validator, 게임 상태 엔진, ID 규약 | 없음 |
 | `baseball.warehouse` | 이벤트 파일 → Parquet/DuckDB 적재, 스키마, 조회 계층 | 없음 |
 | `baseball.features` | as-of 집계, 피처 명세. 학습과 서빙이 같은 코드를 쓴다 | 없음 |
+| `baseball.model` | 신경망 정의와 불러오기, 예상 실점, PC Score. 학습과 예측이 함께 쓴다 | 없음 |
 | `baseball.learn` | Pitcher2Vec/Batter2Vec, PC Score 학습 → model package | 없음 |
 | `baseball.predict` | model package → prediction | 없음 |
 | `baseball.sources.retrosheet` | MLB Retrosheet 가져오기(이미 목표 포맷이라 parse 없음) | 없음 |
@@ -29,9 +30,9 @@ KBO 공유 상수·매핑(팀 코드, 선수 코드 등)은 `baseball.sources.kb
 ## 의존성 규칙
 
 ```
-retro  <-  warehouse  <-  features  <-  learn
-                                    <-  predict
-retro  <-  sources.*          (sources 는 warehouse·features·learn·predict 를 모른다)
+retro  <-  warehouse  <-  features  <-  model  <-  learn
+                                               <-  predict
+retro  <-  sources.*          (sources 는 warehouse·features·model·learn·predict 를 모른다)
 
 sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> warehouse
 ```
@@ -93,6 +94,8 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0035 실사용 모델은 가진 시즌을 모두 배우고, 시험용 모델을 따로 둔다](decisions/0035-production-and-test-models.md)
 - [0036 투구 수는 타석 결과 예측에 넣지 않는다](decisions/0036-no-pitch-count.md)
 - [0037 뒤 이닝의 비용: 누가 맡는지는 기록대로, 현재 투수는 다음 이닝에도 바꿀 수 있다](decisions/0037-who-covers-the-later-innings.md)
+- [0038 뒤 이닝의 실점은 아홉 명이 각각 먼저 치는 경우의 평균으로 계산한다](decisions/0038-later-innings-any-leadoff.md)
+- [0039 예측 모듈은 손으로 넣은 상황 하나에서 시작한다](decisions/0039-predict-one-situation.md)
 
 ### 스펙
 

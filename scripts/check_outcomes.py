@@ -17,9 +17,9 @@ import numpy as np
 from baseball.features import (
     MATCHUP, create_matchups, create_pitching_situation, load_alternatives, load_innings, run_transitions, win_tables,
 )  # fmt: skip
-from baseball.learn.matchup import load_matchup_model
-from baseball.learn.pc_score import pc_score
-from baseball.learn.runs import TOP
+from baseball.model.matchup import load_matchup_model
+from baseball.model.pc_score import pc_score
+from baseball.model.runs import TOP
 from baseball.warehouse import connect
 
 warehouse, models = Path(sys.argv[1]), Path(sys.argv[2])

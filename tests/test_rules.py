@@ -3,7 +3,7 @@
 import numpy as np
 
 from baseball.features import MATCHUP
-from baseball.learn.pc_score import may_change
+from baseball.model.pc_score import may_change
 
 
 def test_three_batters_or_the_end_of_the_inning_where_the_rule_exists():

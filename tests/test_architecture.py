@@ -15,14 +15,16 @@ ROOT = Path(__file__).resolve().parent.parent / "src"
 RETRO = "baseball.retro"
 WAREHOUSE = "baseball.warehouse"
 FEATURES = "baseball.features"
+MODEL = "baseball.model"
 KBO = "baseball.sources.kbo"  # shared KBO constants and mappings
 
 ALLOWED: dict[str, set[str]] = {
     RETRO: set(),
     WAREHOUSE: {RETRO},
     FEATURES: {RETRO, WAREHOUSE},
-    "baseball.learn": {RETRO, WAREHOUSE, FEATURES},
-    "baseball.predict": {RETRO, WAREHOUSE, FEATURES},
+    MODEL: {FEATURES},
+    "baseball.learn": {RETRO, WAREHOUSE, FEATURES, MODEL},
+    "baseball.predict": {RETRO, WAREHOUSE, FEATURES, MODEL},
     "baseball.sources.retrosheet": {RETRO},
     KBO: {RETRO},
     # collect and parse talk to each other only through files, never by import

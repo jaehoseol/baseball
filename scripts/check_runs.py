@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 
 from baseball.features import PA_OUTCOMES, create_matchups, create_pitching_situation, load_innings, run_transitions
-from baseball.learn.matchup import load_matchup_model
-from baseball.learn.runs import TOP, run_distribution
+from baseball.model.matchup import load_matchup_model
+from baseball.model.runs import TOP, run_distribution
 from baseball.warehouse import connect
 
 warehouse, models = Path(sys.argv[1]), Path(sys.argv[2])

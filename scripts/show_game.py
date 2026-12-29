@@ -22,8 +22,8 @@ from baseball.features import (
     load_manager_inputs, run_transitions, win_tables,
 )  # fmt: skip
 from baseball.learn.manager import load_manager_model, predict
-from baseball.learn.matchup import load_matchup_model
-from baseball.learn.pc_score import pc_score
+from baseball.model.matchup import load_matchup_model
+from baseball.model.pc_score import pc_score
 from baseball.warehouse import RULES, connect
 
 warehouse, models, game = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]

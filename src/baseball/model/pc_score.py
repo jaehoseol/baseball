@@ -1,12 +1,12 @@
-"""PC Score: how much a pitching change raises the chance to win (ADR 0019, 0020, 0026, 0027, 0029, 0037)."""
+"""PC Score: how much a pitching change raises the chance to win (ADR 0019, 0020, 0026, 0027, 0029, 0037, 0038)."""
 
 from __future__ import annotations
 
 import numpy as np
 
 from baseball.features import MATCHUP, WinTable
-from baseball.learn.matchup import Matchup
-from baseball.learn.runs import TOP, replace_pitcher, run_distribution
+from baseball.model.matchup import Matchup
+from baseball.model.runs import TOP, replace_pitcher, run_distribution
 
 
 BATTERS_PER_INNING = 4.3
@@ -18,16 +18,39 @@ LATER_QUALITY = (-1.00, 0.63)
 LOST_LATER = 0.40  # innings a reliever pitches less in the next four days per inning today; 2011-2015, scripts/check_rest.py
 
 
-def runs_per_inning(model: Matchup, transitions: np.ndarray, innings: dict, moment, pitcher_id, pitcher, pitcher_left) -> np.ndarray:
-    """What these pitchers would allow in a whole inning against the lineup of the moment, late in a tied game."""
-    keys = [innings[k][moment].astype(str) for k in ("season", "game_id", "batting_team")] + [pitcher_id.astype(str)]
-    joined = np.array([" ".join(k) for k in zip(*keys)])
-    _, first, same = np.unique(joined, return_index=True, return_inverse=True)
+def _hash(values: np.ndarray, seed: int) -> np.ndarray:
+    """One number per vector along the last axis; equal vectors get equal numbers."""
+    bits = np.ascontiguousarray(values, dtype="float32").view("uint32").astype("uint64")
+    odd = np.random.default_rng(seed).integers(1, 2**63, values.shape[-1], dtype="uint64") * 2 + 1
+    mixed = (bits + np.uint64(seed + 1)) * odd
+    return ((mixed ^ (mixed >> np.uint64(31))) * odd).sum(-1)
+
+
+def runs_per_inning(model: Matchup, transitions: np.ndarray, innings: dict, moment, pitcher, pitcher_left) -> np.ndarray:
+    """What these pitchers would allow in a whole inning against the lineup of the moment, late in a tied game.
+
+    Nobody knows who will lead off in a later inning, so it is the average over all nine. The result depends on the
+    moment alone, not on the others it is computed with (ADR 0038).
+    """
+    batters = np.concatenate([innings["batters"], innings["hands"]], axis=2)
+    each = _hash(batters, 0)
+    start = each.argmin(1)  # the same lineup has the same average whoever is due up: begin with the same batter
+    order = (start[:, None] + np.arange(9)) % 9
+    places = np.random.default_rng(1).integers(1, 2**63, 9, dtype="uint64") * 2 + 1
+    lineup = (np.take_along_axis(each, order, 1) * places).sum(1)
+    home = innings["matchup"][:, [MATCHUP.index("bats_at_home")]]
+    against = lineup + _hash(np.concatenate([innings["league"], home], axis=1), 2)
+    key = against[moment] * np.uint64(3) + _hash(np.column_stack([pitcher, pitcher_left]), 3)
+    _, first, same = np.unique(key, return_index=True, return_inverse=True)
     x = replace_pitcher(innings, moment[first], pitcher[first], pitcher_left[first])
     x["state"] = np.zeros_like(x["state"])
     for name, value in {"outs": 0, "on_1b": 0, "on_2b": 0, "on_3b": 0, "inning": 7, "lead": 0}.items():
         x["matchup"][:, MATCHUP.index(name)] = value
-    return (run_distribution(model, transitions, x) @ np.arange(TOP + 1))[same]
+    total = np.zeros(len(first))
+    for k in range(9):
+        turned = x | {name: np.roll(x[name], -k, axis=1) for name in ("batters", "hands")}
+        total += run_distribution(model, transitions, turned) @ np.arange(TOP + 1)
+    return (total / 9)[same]
 
 
 def later_runs(now, later, current, moment, quality, capacity, tomorrow) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -125,11 +148,11 @@ def pc_score(
     later = np.maximum(9 - m["inning"], 0)
     every = np.arange(len(now))
     own = runs_per_inning(
-        model, transitions, innings, every, innings["pitcher_id"], innings["pitcher"], innings["matchup"][:, MATCHUP.index("pitcher_left")]
+        model, transitions, innings, every, innings["pitcher"], innings["matchup"][:, MATCHUP.index("pitcher_left")]
     )
     faced = innings["matchup"][:, MATCHUP.index("batters_faced")]
     current = np.column_stack([own, np.maximum(innings["usual_batters"] - faced, 0) / BATTERS_PER_INNING, ~innings["started"]])
-    quality = runs_per_inning(model, transitions, innings, moment, others["pitcher_id"], others["pitcher"], others["pitcher_left"])
+    quality = runs_per_inning(model, transitions, innings, moment, others["pitcher"], others["pitcher_left"])
     tomorrow_run = float(tables[0].at(1, 0, 1) - tables[0].at(1, 0, -1)) / 2  # what a run is worth when a game starts
     tomorrow = LOST_LATER * tomorrow_run / np.maximum(run_value, 1e-6)
     out["later_runs"], extra, worn = later_runs(

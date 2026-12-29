@@ -14,7 +14,7 @@ import numpy as np
 
 from baseball.features import MATCHUP, create_matchups, load_matchups
 from baseball.features.player_record import PITCHES
-from baseball.learn.matchup import load_matchup_model, predict
+from baseball.model.matchup import load_matchup_model, predict
 from baseball.warehouse import connect
 
 RUNS = np.array([-0.27, 0.32, 0.34, 0.47, 0.78, 1.05, 1.40, -0.25])  # usual run values of PA_OUTCOMES

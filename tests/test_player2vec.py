@@ -4,7 +4,8 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from baseball.features import FEATURES  # noqa: E402
-from baseball.learn.player2vec import fit, load, save  # noqa: E402
+from baseball.learn.player2vec import fit, save  # noqa: E402
+from baseball.model.player2vec import load  # noqa: E402
 
 NOISE = np.full((1500, len(FEATURES)), 0.003**2)
 
