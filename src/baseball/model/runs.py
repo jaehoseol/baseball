@@ -28,6 +28,8 @@ def run_distribution(
     steps = torch.tensor(transitions, dtype=torch.float32)
     names = ("pitcher", "batters", "hands", "league", "matchup", "state")
     x = [torch.from_numpy(np.asarray(innings[k])) for k in names]
+    if not len(x[0]):
+        return np.zeros((0, TOP + 1), dtype="float32")
     with torch.no_grad():
         return torch.cat([_chain(model, steps, *(a[i : i + part] for a in x)) for i in range(0, len(x[0]), part)]).numpy()
 

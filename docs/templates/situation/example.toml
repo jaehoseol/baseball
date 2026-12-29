@@ -1,0 +1,36 @@
+# 상황 한 장. 실행: python -m baseball.predict 이파일.toml
+# 2018-04-16 워싱턴 7 - 메츠 6. 8회말이 끝났고, 워싱턴이 공격한 뒤 9회말을 막아야 한다.
+# (지난 경기라서 --models models/2015 로 본다. 앞으로의 경기는 기본값인 models/2026)
+
+date = 2018-04-16            # 따옴표 없이
+visitor = "WAS"              # Retrosheet 팀 코드. 틀리면 있는 팀을 알려 준다
+home = "NYN"
+inning = 9
+half = "bottom"              # 상대가 공격하는 쪽: top(초) / bottom(말)
+moment = "before_own_batting"
+# mid_inning         이닝 도중 (적지 않으면 이것)
+# inning_start       이 이닝의 첫 타자가 나오기 전
+# before_own_batting 투수가 앞 이닝을 끝냈고, 자기 팀이 먼저 공격한 뒤 이 이닝을 막는다
+outs = 0
+runners = []                 # 주자가 있는 루: [1, 2]
+score_visitor = 7
+score_home = 6
+
+# 상대 타순 1번부터 9번. 이름 또는 Retrosheet ID. 기록이 없는 선수는 "?R" "?L" "?B"(양손)
+lineup = [
+  "Brandon Nimmo", "Asdrubal Cabrera", "Michael Conforto", "Todd Frazier", "Jeurys Familia",
+  "Juan Lagares", "Yoenis Cespedes", "Wilmer Flores", "Jay Bruce",
+]
+slot = 1                     # 다음 타자의 타순
+
+pitcher = "Brandon Kintzler" # 지금 던지는 투수
+pitcher_started = false      # 선발인가
+pitcher_batters_faced = 3    # 오늘 상대한 타자 수
+pitcher_runs_allowed = 0     # 그가 던지는 동안 들어온 점수
+
+already_out = ["Jeremy Hellickson", "Shawn Kelley", "Matt Grace", "A.J. Cole"]  # 이미 던지고 내려간 투수
+# available = ["Sean Doolittle", "Ryan Madson"]  # 적으면 이 투수들만 비교한다. 없으면 최근 10일에 던진 불펜에서 고른다
+
+# [rules]                    # 적지 않으면 그 리그와 시즌의 규칙
+# three_batter_minimum = true
+# automatic_runner = true
