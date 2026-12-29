@@ -1,4 +1,4 @@
-"""Who could relieve in a game (ADR 0023) and who of them needs rest (ADR 0033). This is its only definition.
+"""Who could relieve in a game (ADR 0023, 0040) and who of them needs rest (ADR 0033). This is its only definition.
 
 Retrosheet has no list of the available pitchers, so they are taken from what the team did before the game.
 """
@@ -9,6 +9,8 @@ import duckdb
 
 DAYS = 10
 OPENING_DAYS = 5  # until then the last DAYS of the team's previous season count too
+
+_TIME = "date_diff('day', date '1800-01-01', date) * 10 + number"  # orders the games of a day too
 
 _SQL = f"""
 create or replace temp table bullpen_member as
@@ -32,8 +34,15 @@ with thrown as (
   from team_game t join span s on s.season = t.season - 1 and s.team = t.team
     join appearance a on a.season = s.season and a.team = s.team and a.date >= s.closed - {DAYS}
   where t.date < t.opened + {OPENING_DAYS}
+), member as (
+  select season, game_id, batting_team, pitcher_id, team, {_TIME} as time, avg(batters) filter (not started) as batters
+  from recent join team_game using (season, game_id, batting_team) group by all having avg(started::int) < 0.5
+), pitched as (
+  select pitcher_id, team, {_TIME} as time from appearance
 )
-select season, game_id, batting_team, pitcher_id, avg(batters) filter (not started) as batters from recent group by all having avg(started::int) < 0.5
+select season, game_id, batting_team, m.pitcher_id, batters
+from member m asof join pitched p on p.pitcher_id = m.pitcher_id and p.time < m.time
+where p.team = m.team  -- or he has joined another team since
 """
 
 SEASONS = 3  # before the season, that say what managers do with tired pitchers
@@ -124,7 +133,7 @@ def create_bullpen(con: duckdb.DuckDBPyConnection) -> None:
     """Create the table ``bullpen(season, game_id, batting_team, pitcher_id, batters, available)``.
 
     One row per game, team in the field (named by who bats, as in ``event``) and pitcher who appeared for that
-    team in the DAYS before the game and started less than half of those games. ``batters`` is how many he faced on average when he relieved. Whoever has already pitched in
+    team in the DAYS before the game, started less than half of those games and has not pitched for another team since (ADR 0040). ``batters`` is how many he faced on average when he relieved. Whoever has already pitched in
     the game itself has to be left out by the reader, who knows the moment.
 
     ``available`` is how likely he is to be fit to pitch after the work of his last three days: how much less often

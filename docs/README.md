@@ -96,6 +96,7 @@ sources.kbo.collect --(raw 파일)--> sources.kbo.parse --(이벤트 파일)--> 
 - [0037 뒤 이닝의 비용: 누가 맡는지는 기록대로, 현재 투수는 다음 이닝에도 바꿀 수 있다](decisions/0037-who-covers-the-later-innings.md)
 - [0038 뒤 이닝의 실점은 아홉 명이 각각 먼저 치는 경우의 평균으로 계산한다](decisions/0038-later-innings-any-leadoff.md)
 - [0039 예측 모듈은 손으로 넣은 상황 하나에서 시작한다](decisions/0039-predict-one-situation.md)
+- [0040 마지막 등판이 다른 팀이었던 투수는 불펜 목록에서 뺀다](decisions/0040-pitchers-who-left-the-team.md)
 
 ### 스펙
 

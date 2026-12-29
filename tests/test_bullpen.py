@@ -48,6 +48,23 @@ def test_the_end_of_the_last_season_counts_only_in_the_first_days(con):
     assert bullpen(con, "DAY5") == {"rookie"}
 
 
+def test_whoever_has_pitched_for_another_team_since_is_gone(con):
+    def elsewhere(gid, date, *pitchers):
+        play(con, gid, date, *pitchers, home="NYA", visitor="CHA")  # CHA is in the field
+
+    play(con, "LAST", dt.date(2000, 9, 30), "ace", "gone", "unsigned", "stays")
+    elsewhere("X", dt.date(2001, 4, 1), "other", "gone")
+    play(con, "OPEN", dt.date(2001, 4, 1), "ace")
+    play(con, "DAY2", dt.date(2001, 4, 2), "ace", "stays", "traded")
+    elsewhere("Y", dt.date(2001, 4, 3), "other", "traded")
+    play(con, "DAY4", dt.date(2001, 4, 4), "ace", "traded")  # back again, but nobody can know that before the game
+    play(con, "DAY5", dt.date(2001, 4, 5), "ace")
+    assert bullpen(con, "OPEN") == {"gone", "unsigned", "stays"}  # his first game elsewhere is on the same day
+    assert bullpen(con, "DAY2") == {"unsigned", "stays"}
+    assert bullpen(con, "DAY4") == {"unsigned", "stays"}
+    assert bullpen(con, "DAY5") == {"unsigned", "stays", "traded"}
+
+
 def test_whoever_did_not_pitch_after_such_work_last_season_is_not_available(con):
     def available(gid):
         return con.execute("select available from bullpen where game_id = ? and pitcher_id = 'r'", [gid]).fetchone()[0]
